@@ -1,0 +1,1937 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff3ef">
+  <meta name="description" content="一台手机，两个人，一场甜蜜的飞行棋旅程。">
+  <title>情侣飞行棋 · 小柒</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="favicon.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #543039;
+      --muted: #765755;
+      --berry: #a03d57;
+      --berry-deep: #782a40;
+      --paper: #fff8f2;
+      --line: #ead0c6;
+      --display: "STKaiti", "KaiTi", serif;
+      --small: .8125rem;
+      --body: .9375rem;
+      --heading: 1.375rem;
+      --tap: 44px;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: #f7e3de; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      font-size: var(--body);
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid var(--berry-deep); outline-offset: 3px; }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    .hidden { display: none !important; }
+    .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .app {
+      position: relative;
+      max-width: 1072px;
+      min-height: 100dvh;
+      margin-inline: auto;
+      padding-block: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-bottom, 0px));
+      padding-inline: max(clamp(14px, 4vw, 44px), env(safe-area-inset-left, 0px))
+        max(clamp(14px, 4vw, 44px), env(safe-area-inset-right, 0px));
+      background: radial-gradient(#e9c5bd80 1px, transparent 1px) 0 0 / 19px 19px, #fff3ef;
+      box-shadow: 0 0 60px #aa716323;
+    }
+    .topbar {
+      max-width: 560px;
+      min-height: 54px;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 800; }
+    .brand-heart {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--berry);
+      color: #fffaf5;
+    }
+    .icon-button {
+      display: grid;
+      place-items: center;
+      min-width: var(--tap);
+      min-height: var(--tap);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--paper);
+      font-size: var(--small);
+      font-weight: 750;
+    }
+    #setup { max-width: 560px; margin-inline: auto; }
+    .launch-cover {
+      overflow: clip;
+      position: relative;
+      border: 1px solid #e9b9b2;
+      border-radius: 24px;
+      background: radial-gradient(ellipse at 68% 91%, #fbd9db 0, transparent 65%),
+        radial-gradient(ellipse at 21% 95%, #dbe9ee 0, transparent 59%), #fff4ec;
+      box-shadow: 0 4px #edd0c7;
+      text-align: center;
+    }
+    .intro { position: relative; z-index: 1; padding: clamp(22px, 5vw, 39px) 10px 0; }
+    .intro h1 {
+      margin: 0 0 7px;
+      font: 800 clamp(2.5rem, 1.45rem + 5vw, 4.5rem)/1.04 var(--display);
+      letter-spacing: -.028em;
+      color: var(--berry-deep);
+      text-wrap: balance;
+    }
+    .intro .caption { margin: 0; color: var(--muted); font-size: var(--body); line-height: 1.5; }
+    .hero { position: relative; display: grid; place-items: end center; height: clamp(174px, 58vw, 328px); margin: 4px 0 0; }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 16% 12% -29%;
+      border: 1.5px dashed #ce8e94;
+      border-radius: 50%;
+      transform: rotate(-12deg);
+      pointer-events: none;
+    }
+    .hero .doodle { position: absolute; color: #b95068; font-size: 20px; pointer-events: none; }
+    .hero .doodle.one { left: 13%; top: 32%; }
+    .hero .doodle.two { right: 12%; top: 45%; color: #9b6d33; }
+    .hero-art {
+      position: relative;
+      display: block;
+      width: min(95%, 400px);
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      animation: cover-in .42s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    @keyframes cover-in {
+      from { opacity: .82; transform: translateY(9px) scale(.98); }
+      to { opacity: 1; transform: none; }
+    }
+    .setup-card { margin-block-start: 22px; padding-inline: 1px; }
+    .card-title { margin: 0; color: var(--ink); font-size: var(--heading); font-weight: 850; }
+    .helper { margin: 5px 0 12px; color: var(--muted); font-size: var(--small); line-height: 1.55; }
+    .main-button {
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid var(--berry-deep);
+      border-radius: 15px;
+      background: var(--berry);
+      color: #fffdf8;
+      font-weight: 800;
+      font-size: var(--body);
+      box-shadow: 0 3px var(--berry-deep);
+      transition: transform .14s ease-out, background-color .14s ease-out, box-shadow .14s ease-out;
+    }
+    .main-button:active { transform: translateY(2px); box-shadow: 0 1px var(--berry-deep); }
+    .setup-start { margin-top: 14px; }
+    @media (hover: hover) { .main-button:not(:disabled):hover { background: #8c324a; } }
+    .levels {
+      position: relative;
+      display: flex;
+      gap: 3px;
+      padding: 4px;
+      isolation: isolate;
+      border: 1px solid #ead1c7;
+      border-radius: 999px;
+      background: #f1e5df;
+    }
+    .level-highlight {
+      position: absolute;
+      inset-block: 4px;
+      left: 0;
+      width: calc(100% / 3);
+      visibility: hidden;
+      transform-origin: left center;
+      pointer-events: none;
+      border: 1px solid #bd6578;
+      border-radius: 999px;
+      background: #ffe4e3;
+      box-shadow: 0 1px 3px #a65b5b24;
+    }
+    .levels[data-positioned] .level-highlight { visibility: visible; }
+    .level {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex: 1 1 auto;
+      min-width: 0;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .level input {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+    .level-copy {
+      display: grid;
+      flex: 1;
+      min-width: 0;
+      min-height: 49px;
+      place-content: center;
+      padding: 6px 4px;
+      border-radius: 999px;
+      text-align: center;
+      color: #795a52;
+    }
+    .level strong, .level small { transition: color 140ms ease-out; }
+    .level strong { font-size: var(--small); }
+    .level.is-lit strong { color: #913d54; }
+    .level input:focus-visible + .level-copy { outline: 2px solid #954359; outline-offset: -2px; }
+    .game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}.game-title{margin:0;font-family:"STKaiti","KaiTi",serif;font-size:27px;line-height:1.15;font-weight:900;color:#9e5157;letter-spacing:.04em}.game-sub{margin-top:4px;color:#ad8278;font-size:11px}.game-actions{display:flex;gap:7px}.players{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}.player{position:relative;min-width:0;min-height:64px;display:flex;align-items:center;gap:8px;border:2px solid #efd8cd;border-radius:17px;background:#fffaf5;padding:7px 8px;transition:border-color .2s,background .2s}.player.active{border-color:#e89191;background:#fff2ed;box-shadow:0 3px 0 #f0cbc4}.avatar{display:block;flex:0 0 auto;width:44px;height:44px}.player-info{min-width:0}.player-name{font-size:13px;font-weight:900;white-space:nowrap}.player-desc{font-size:11px;color:#a7847a;line-height:1.4;margin-top:3px}.player-tag{position:absolute;right:6px;top:-8px;background:#de7f87;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:7px}
+    .board-shell {
+      --board-frame: clamp(4px, 1.65vw, 8px);
+      --board-edge: calc(2 * var(--board-frame) + 4px);
+      position: relative;
+      width: 100%;
+      width: min(100%, calc((var(--board-available-height, 100vh) - var(--legend-space) - 4px - var(--board-edge)) * 10 / 11 + var(--board-edge)));
+      padding: var(--board-frame);
+      border: 2px solid #e7b4aa;
+      border-radius: 25px;
+      background: #f6d8d1;
+      box-shadow: 0 4px #e5b3a5;
+    }
+    .board-shell::before { content: ""; position: absolute; inset: 4px; border: 1px dashed #fff8ef; border-radius: 20px; pointer-events: none; }
+    .board {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-rows: repeat(11, minmax(0, 1fr));
+      gap: 3px;
+      aspect-ratio: 10 / 11;
+    }
+    .tile {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      border: 1px solid #fff8ed;
+      border-radius: 8px;
+      color: #65413e;
+      font-size: clamp(8px, 2.55vw, 11px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 -2px #0000000b;
+    }
+    .tile-number { position: absolute; top: 1px; left: 3px; }
+    .tile-mark { font-size: var(--body); color: #fffdfa; text-shadow: 0 1px 1px #9e625d; }
+    .tile.endpoints { text-align: center; background: #f4b7b9 !important; color: #743444; line-height: 1.1; }
+    .tile.finish { background: #f4d697 !important; color: #6a4d25; }
+    .tile.has-piece { z-index: 5; }
+    .pieces {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -47%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: max-content;
+      pointer-events: none;
+    }
+    .piece { height: clamp(24px, 7.8vw, 35px); width: clamp(24px, 7.8vw, 35px); filter: drop-shadow(0 2px 1px #8c5a5655); }
+    .piece + .piece { margin-left: -7px; }
+    .board-center {
+      position: absolute;
+      z-index: 1;
+      inset: 10.2% 10.8%;
+      border: 2px solid #e5b3a9;
+      border-radius: 24px;
+      background: radial-gradient(ellipse at 50% 68%, #f9dfdd, transparent 78%), #fff8ef;
+      overflow: clip;
+      text-align: center;
+    }
+    .center-inner { position: absolute; inset: 5px; border: 1.5px dashed #e9b1a8; border-radius: 19px; pointer-events: none; }
+    .center-art { position: absolute; inset: auto 5% 5%; width: 90%; height: 87%; object-fit: contain; pointer-events: none; }
+    .board-legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .board-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { display: inline-grid; place-items: center; width: 13px; height: 13px; border-radius: 4px; }
+    .swatch.normal { background: #bdd0a7; }
+    .swatch.special { background: #bf7785; color: #fffaf5; font-size: 11px; }
+    .app.is-playing {
+      --play-gap: clamp(5px, 1vh, 12px);
+      --play-gap: clamp(5px, 1dvh, 12px);
+      display: flex;
+      flex-direction: column;
+      gap: var(--play-gap);
+      height: var(--play-height, 100vh);
+      height: var(--play-height, 100dvh);
+      padding-block: max(6px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-bottom, 0px));
+    }
+    .is-playing .topbar { flex: none; width: 100%; min-height: 32px; margin-block: 0; }
+    #game {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: var(--play-gap);
+      width: 100%;
+      max-width: 560px;
+      min-height: 0;
+      margin-inline: auto;
+    }
+    .game-layout {
+      display: grid;
+      flex: 1;
+      min-height: 0;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(min(210px, 60vw), 1fr) auto;
+      grid-template-areas: "players" "board" "console";
+      gap: var(--play-gap);
+    }
+    .game-layout > .players { grid-area: players; margin: 0; }
+    .game-board {
+      --legend-space: calc(1.4em + var(--play-gap));
+      grid-area: board;
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      font-size: var(--small);
+    }
+    .board-stack { display: grid; justify-items: center; gap: var(--play-gap); width: 100%; }
+    .game-console { grid-area: console; }
+    .game-board, .game-console, .game-head > div:first-child { min-width: 0; }
+    .game-head { flex: none; margin: 0; gap: 12px; }
+    .game-title { color: var(--ink); font-family: var(--display); text-wrap: balance; }
+    .game-sub { color: var(--muted); font-size: var(--small); line-height: 1.35; }
+    .game-actions { flex: none; gap: 5px; }
+    .game-actions .icon-button { padding-inline: 7px; }
+    .board-legend i, .board-legend-icon { font-style: normal; }
+    .board-legend-icon { color: var(--berry); }
+    @supports (height: 1cqh) {
+      .game-board { container-type: size; }
+      .board-shell { --board-available-height: 100cqh; container-type: inline-size; }
+      .tile { font-size: clamp(.5rem, 3cqi, .6875rem); }
+      .tile-number { left: clamp(1px, .8cqi, 3px); }
+      .tile-mark { font-size: clamp(.5625rem, 4cqi, var(--body)); }
+      .piece { width: clamp(14px, 9.4cqi, 35px); height: auto; aspect-ratio: 1; }
+      .piece + .piece { margin-left: clamp(-7px, -2.2cqi, -3px); }
+    }
+    @media (min-width: 800px) {
+      .topbar, #game { max-width: 940px; }
+      .topbar { margin-block-end: 8px; }
+      .game-layout {
+        grid-template-columns: minmax(0, 1.66fr) minmax(236px, 1fr);
+        grid-template-rows: auto minmax(210px, 1fr);
+        grid-template-areas: "players console" "board console";
+        column-gap: clamp(16px, 3vw, 34px);
+      }
+      .game-board { align-items: start; }
+      .game-title { font-size: 2.125rem; }
+      .game-console .control { grid-template-columns: minmax(0, 1fr); margin-top: 0; padding: 17px; }
+      .game-console .dice-tray { --die-size: 78px; min-height: 206px; }
+    }
+
+    .player[data-player="0"], .control[data-player="0"] {
+      --turn-ink: #365e73;
+      --turn-edge: #5e8da3;
+      --turn-tint: #eef6f9;
+      --turn-ring: #bdd7e3;
+    }
+    .player[data-player="1"], .control[data-player="1"] {
+      --turn-ink: #8d4356;
+      --turn-edge: #bd6579;
+      --turn-tint: #fff0ed;
+      --turn-ring: #f1c3c7;
+    }
+    .player.active {
+      color: var(--turn-ink);
+      border-color: var(--turn-edge);
+      background: var(--turn-tint);
+      box-shadow: 0 2px var(--turn-ring);
+    }
+    .player .avatar {
+      border-radius: 50%;
+      transition: filter .18s, opacity .18s, box-shadow .18s;
+    }
+    .player.active .avatar { box-shadow: 0 0 0 2px var(--turn-edge), 0 0 0 4px var(--turn-ring); }
+    .player.waiting { border-color: #e8d4cb; background: #f9f0eb; }
+    .player.waiting .avatar { filter: saturate(.2); opacity: .57; }
+    .player .player-desc { color: #795c58; }
+    .player .player-tag { background: var(--turn-ink); font-size: 10px; line-height: 1.4; }
+    .players .player {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px;
+      min-height: 69px;
+      padding: 5px clamp(4px, 1.3vw, 8px);
+    }
+    .player-identity { display: flex; align-items: center; gap: clamp(3px, 1.1vw, 7px); min-width: 0; }
+    .player-identity .avatar { width: clamp(26px, 8vw, 42px); height: auto; aspect-ratio: 1; }
+    .player .player-name { color: var(--turn-ink); font-size: clamp(12px, 3.3vw, 14px); }
+    .player .player-desc { font-size: .6875rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .player .player-tag.queued { background: #82605b; }
+    .inventory {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px;
+      width: clamp(63px, 20vw, 108px);
+      min-height: 44px;
+      padding: 3px;
+      border: 1px solid #e7cac1;
+      border-radius: 11px;
+      background: #fffaf5;
+    }
+    .inventory:disabled { opacity: 1; }
+    .inventory:not(:disabled):hover, .inventory[data-pending] { border-color: var(--turn-edge); }
+    .inventory:focus-visible { outline-offset: 1px; }
+    .inventory-counter {
+      display: grid;
+      min-width: 0;
+      place-content: center;
+      gap: 2px;
+      border-radius: 7px;
+      text-align: center;
+      background: #ecf4f7;
+      color: #416579;
+      font-size: 10px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .inventory-counter.ticket { background: #fae7e9; color: #884757; }
+    .inventory-counter.empty { background: #f6eee8; color: #785f58; }
+    .counter-value { display: flex; justify-content: center; align-items: center; gap: 3px; font-size: 12px; line-height: 1.1; }
+    .prop-icon { display: inline-grid; place-items: center; width: 10px; height: 11px; font-size: 8px; line-height: 1; }
+    .prop-icon.shield { background: currentColor; clip-path: polygon(0 16%, 50% 0, 100% 16%, 94% 64%, 76% 83%, 50% 100%, 24% 83%, 6% 64%); }
+    .prop-icon.shield::after { content: "✓"; color: #fffaf4; }
+    .prop-icon.ticket { width: 11px; height: 9px; border: 1px solid currentColor; border-radius: 2px; }
+    .prop-icon.ticket::after { content: "↔"; }
+    .prop-feedback {
+      margin: var(--play-gap, 8px) 0 0;
+      padding: 7px 10px;
+      border: 1px solid #e8c7bd;
+      border-radius: 11px;
+      background: #fffaf4;
+      color: #754651;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .prop-feedback:empty, .roll-boost:empty { display: none; }
+    .roll-boost { margin: 4px 0 0; font-size: 12px; color: #78544e; }
+    .inventory-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; text-align: left; }
+    .inventory-header .avatar { width: 36px; height: 36px; }
+    .dialog .inventory-header h2 { flex: 1; margin: 0; font-size: 22px; }
+    .inventory-header .icon-button { min-width: 44px; min-height: 44px; font-size: 21px; }
+    .inventory-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 5px 8px;
+      padding: 10px 11px;
+      margin-top: 8px;
+      border: 1px solid #ebcdc3;
+      border-radius: 13px;
+      background: #fff5ee;
+      text-align: left;
+    }
+    .inventory-item h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; color: #834b59; }
+    .dialog .inventory-item p { grid-column: 1 / -1; margin: 0; color: #775854; line-height: 1.5; }
+    .inventory-quantity { color: #7c4e58; font-size: 13px; }
+    .dialog .inventory-penalty { margin: 0 0 10px; border-radius: 11px; padding: 8px 11px; background: #fce9dc; color: #7a4a37; text-align: left; font-weight: 800; }
+    .inventory-actions { display: flex; gap: 7px; margin-top: 12px; }
+    .inventory-actions > button { flex: 1; padding: 6px; }
+    .piece.waiting { filter: saturate(.55) drop-shadow(0 2px 1px #8c5a5638); opacity: .75; }
+    .piece.active { z-index: 1; border-radius: 50%; box-shadow: 0 0 0 1.5px #fffaf3; }
+    .piece.walk-origin { visibility: hidden; }
+    .walking-token {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 8;
+      display: flex;
+      pointer-events: none;
+    }
+    .tile.walk-passed { border-color: #a77c82; }
+    .tile.walk-current { outline: 2px solid #96566a; outline-offset: -1px; }
+    .control {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(144px, 49%);
+      align-items: center;
+      gap: 12px;
+      padding: 9px 9px 9px 13px;
+      border: 1px solid #e9c6bd;
+      border-radius: 21px;
+      background: #fffaf5;
+      box-shadow: 0 3px #efdbd1;
+    }
+    .turn-title { margin: 0; color: var(--turn-ink, #794a4c); font-size: var(--heading); font-weight: 850; line-height: 1.25; text-wrap: balance; }
+    .dice-hint, .dice-result { font-size: var(--small); line-height: 1.5; }
+    .dice-hint { color: #795c58; margin: 5px 0 0; }
+    .dice-result { color: #874b59; font-weight: 800; margin: 4px 0 0; }
+    .dice-result:empty { display: none; }
+    .dice-tray {
+      --die-size: clamp(50px, 14.5vw, 62px);
+      --die-half: calc(var(--die-size) / 2);
+      --die-x: 0px;
+      --die-y: 0px;
+      --tip-x: -17deg;
+      --tip-y: -21deg;
+      position: relative;
+      min-height: 138px;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid #e0b3a7;
+      border-radius: 15px;
+      background: radial-gradient(ellipse at 50% 45%, #fff3e8, #f5d8cf 78%, #efcbc0);
+      box-shadow: inset 0 0 0 3px #fff6ed91;
+    }
+    .dice-tray::before, .dice-tray::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+    .dice-tray::before { inset: 5px; border: 1px dashed #c48c81; border-radius: 11px; }
+    .dice-tray::after {
+      inset: 22% 18% 17%;
+      z-index: -1;
+      border: 1px solid #e0b1a398;
+      border-radius: 50%;
+      box-shadow: 0 0 0 7px #fff4ea51;
+    }
+    .dice-tray[data-state] { z-index: 9; overflow: visible; }
+    .dice-target-label {
+      position: absolute;
+      z-index: 1;
+      top: 13px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      border: 1px solid #e4b4ab;
+      border-radius: 999px;
+      background: #fffaf2;
+      color: #864656;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .dice-target-label:empty { display: none; }
+    .ordinary-notice {
+      position: absolute;
+      z-index: 2;
+      top: 13px;
+      left: 50%;
+      width: max-content;
+      max-width: calc(100% - 20px);
+      padding: 8px 14px;
+      transform: translateX(-50%);
+      border: 1px solid #dca99e;
+      border-radius: 14px;
+      background: #fffbf4;
+      color: #844755;
+      box-shadow: 0 3px #eac3b8, 0 5px 14px #8654491a;
+      pointer-events: none;
+    }
+    .ordinary-notice:empty { opacity: 0; }
+    .ordinary-notice:not(:empty) { animation: ordinary-in .18s ease-out both; }
+    .ordinary-notice strong, .ordinary-notice span { display: block; line-height: 1.4; }
+    .ordinary-notice strong { font-size: 14px; }
+    .ordinary-notice span { margin-top: 3px; font-size: 13px; color: #78534f; }
+    @keyframes ordinary-in {
+      from { opacity: 0; transform: translate(-50%, -5px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .board-center[data-drop="aim"] .center-inner,
+    .board-center[data-drop="ready"] .center-inner {
+      border: 2px dashed #ac5968;
+    }
+    .board-center[data-drop="ready"] { box-shadow: inset 0 0 0 3px #efbeb788; }
+    .dice-toss, .dice-shadow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      translate: -50% -50%;
+    }
+    .dice-shadow {
+      width: calc(var(--die-size) * 1.48);
+      height: calc(var(--die-size) * .58);
+      background: radial-gradient(ellipse closest-side, #8f515673, transparent);
+      transform: translate(var(--die-x), calc(var(--die-y) + var(--die-size) * .57));
+      pointer-events: none;
+    }
+    .dice-toss {
+      width: var(--die-size);
+      height: var(--die-size);
+      z-index: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 18%;
+      background: transparent;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      transform: translate(var(--die-x), var(--die-y));
+    }
+    .dice-toss:focus-visible { outline-offset: 8px; }
+    .dice-toss[aria-disabled="true"] { cursor: default; }
+    .dice-tray[data-state="dragging"] .dice-toss { cursor: grabbing; }
+    .dice-tray[data-state="rolling"] .dice-toss { cursor: wait; }
+    .dice-view, .dice-camera, .dice-cube, .dice-face { position: absolute; inset: 0; pointer-events: none; }
+    .dice-view { perspective: 500px; }
+    .dice-camera, .dice-cube { transform-style: preserve-3d; }
+    .dice-camera {
+      transform: rotateX(var(--tip-x)) rotateY(var(--tip-y)) rotateZ(-5deg);
+      transition: transform 150ms ease-out;
+    }
+    .dice-cube { transform: rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg)); }
+    .dice-face {
+      display: grid;
+      grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+      place-items: center;
+      padding: 14%;
+      border: 1px solid #e1ae9f;
+      border-radius: 13%;
+      background: linear-gradient(145deg, #fffdf6, #f9e7d7);
+      box-shadow: inset 0 0 0 1px #fff9ef, inset 0 -4px 5px #bb7e6824;
+      backface-visibility: hidden;
+      transform: var(--face-plane) translateZ(var(--die-half));
+    }
+    .dice-pip { width: 62%; aspect-ratio: 1; border-radius: 50%; background: #814452; }
+    .dice-face[data-value="1"] .dice-pip { width: 82%; background: #ad4c63; }
+    @media (hover: hover) and (pointer: fine) {
+      .dice-tray:not([data-state]) .dice-toss[aria-disabled="false"]:hover .dice-camera {
+        transform: rotateX(-13deg) rotateY(-16deg) rotateZ(-3deg) scale(1.04);
+      }
+    }
+    .overlay{position:fixed;z-index:20;inset:0;display:grid;place-items:end center;padding:16px;background:#633a3a80;backdrop-filter:blur(3px)}.dialog{width:min(100%,440px);max-height:min(88dvh,700px);overflow:auto;position:relative;border:3px solid #f0c5b9;border-radius:26px;background:#fffaf3;box-shadow:0 9px 0 #b98077,0 18px 40px #5e303044;padding:24px 20px calc(20px + env(safe-area-inset-bottom));text-align:center}.dialog:before{content:"";position:absolute;inset:7px;border:1.5px dashed #edc4b8;border-radius:19px;pointer-events:none}.dialog>*{position:relative}.dialog-icon{width:64px;height:64px;margin:0 auto 10px;display:grid;place-items:center;border:2px solid #edc0b6;border-radius:22px;background:#ffe6e0;color:#c96d77;font-size:31px;transform:rotate(-5deg);box-shadow:0 4px 0 #f1d5c9}.dialog-kicker{color:#c8807d;font-size:11px;font-weight:900;letter-spacing:.16em}.dialog h2{margin:8px 0 8px;color:#83494d;font-family:"STKaiti","KaiTi",serif;font-size:26px;line-height:1.3}.dialog p{color:#a17c70;font-size:13px;line-height:1.7;margin:0 0 16px}.dialog .task-copy{color:#72484a;font-family:inherit;font-size:20px;line-height:1.55}.dialog-actions{display:grid;gap:9px}.dialog-actions .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.secondary{min-height:48px;border:1.5px solid #e9c9bd;border-radius:15px;background:#fff3ec;color:#9f6867;font-weight:800}.secondary.wide{width:100%}.secondary:active{transform:translateY(2px)}.rules{text-align:left;background:#fff2ea;padding:14px;border-radius:15px;margin:12px 0 18px;line-height:1.7;color:#936c65;font-size:13px}.rules b{color:#9e595c}
+
+    .overlay:not(.hidden) > .dialog {
+      transform-origin: center;
+      animation: dialog-spring-in 360ms cubic-bezier(.22, .72, .28, 1) both;
+    }
+    @keyframes dialog-spring-in {
+      from { transform: scale(.93); opacity: 0; }
+      60% { transform: scale(1.035); opacity: 1; }
+      82% { transform: scale(.996); opacity: 1; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .overlay:not(.hidden) > .dialog { animation: none; }
+    }
+
+    .draw-overlay { place-items: center; }
+    .draw-overlay .dialog { width: min(100%, 370px); }
+    .first-draw { --draw-accent: #a04f59; --draw-halo: #f8d7d6; }
+    .first-draw[data-winner="0"] { --draw-accent: #3f657a; --draw-halo: #dbeaf0; }
+    .first-draw h2 {
+      margin: 0;
+      color: var(--draw-accent);
+      font-size: clamp(25px, 7.5vw, 32px);
+    }
+    .draw-stage {
+      position: relative;
+      width: min(100%, 244px, 44dvh);
+      aspect-ratio: 1;
+      margin: 12px auto 16px;
+      overflow: hidden;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side, #fff4e8 0 41%, #fce9e0 42% 72%, #f8ded7 73% 98%, transparent 99%);
+    }
+    .draw-stage::before, .draw-stage::after {
+      position: absolute;
+      content: "";
+      border-radius: 50%;
+    }
+    .draw-stage::before { inset: 17%; border: 1.5px dashed #d3a19b; }
+    .draw-stage::after {
+      inset: 28%;
+      background: var(--draw-halo);
+      border: 2px solid #fffaf3;
+      box-shadow: 0 0 0 1px #cba39b;
+      transform: scale(.8);
+      opacity: 0;
+      transition: opacity .2s, transform .28s cubic-bezier(.22, .8, .28, 1);
+    }
+    .first-draw[data-winner] .draw-stage::after { transform: scale(1); opacity: 1; }
+    .draw-heart, .draw-orbit, .draw-seat { position: absolute; inset: 0; }
+    .draw-heart {
+      display: grid;
+      place-items: center;
+      color: #bd6271;
+      font-size: 27px;
+      transition: opacity .15s;
+    }
+    .first-draw.is-settling .draw-heart, .first-draw[data-winner] .draw-heart { opacity: 0; }
+    .draw-orbit { z-index: 1; }
+    .draw-seat {
+      --draw-offset: -32%;
+      display: grid;
+      place-items: center;
+      transform: translateX(var(--draw-offset));
+    }
+    .draw-seat[data-player="1"] { --draw-offset: 32%; }
+    .draw-seat .avatar {
+      width: 32%;
+      height: auto;
+      aspect-ratio: 1;
+      filter: drop-shadow(0 3px 2px #6a3c3c26);
+    }
+    .first-draw[data-winner] .draw-seat { transform: none; opacity: 0; }
+    .first-draw[data-winner="0"] .draw-seat[data-player="0"],
+    .first-draw[data-winner="1"] .draw-seat[data-player="1"] { opacity: 1; }
+    .first-draw .main-button { background: #b85065; border-color: #a04758; }
+    .first-draw .main-button:disabled { visibility: hidden; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+      .hero-art { animation: none; }
+    }
+    @media (min-width: 520px) { .overlay { place-items: center; } .board { gap: 4px; } }
+    @media (max-width: 355px) {
+      .app { padding-inline: max(11px, env(safe-area-inset-left, 0px)) max(11px, env(safe-area-inset-right, 0px)); }
+      .board { gap: 2px; }
+      .tile { border-radius: 6px; }
+      .game-title { font-size: 1.5rem; }
+      .turn-title { font-size: 1.125rem; }
+      .inventory { width: 60px; }
+    }
+    @media (max-height: 780px) {
+      .is-playing .brand-heart { width: 25px; height: 25px; border-radius: 8px; }
+      .is-playing .game-title { font-size: clamp(1.25rem, 5.6vw, 1.625rem); }
+      .game-layout > .players .player { min-height: 55px; padding-block: 3px; }
+      .game-layout > .players .avatar { width: clamp(23px, 7vw, 34px); }
+      .game-layout > .players .player-desc { margin-top: 1px; }
+      .game-board { font-size: .75rem; }
+      .board-legend { gap: 8px; }
+      .game-console .control { gap: 8px; padding: 6px 7px 6px 10px; }
+      .game-console .dice-tray { --die-size: clamp(44px, 12vw, 58px); min-height: clamp(72px, 14vh, 112px); min-height: clamp(72px, 14dvh, 112px); }
+      .game-console .turn-title { font-size: clamp(1rem, 4.7vw, 1.25rem); }
+    }
+    @media (max-height: 500px) {
+      .is-playing .topbar { min-height: 25px; }
+      .game-layout { grid-template-rows: auto minmax(min(145px, 49vw), 1fr) auto; }
+      .game-console .control { grid-template-columns: minmax(0, 1fr) minmax(68px, 29%); }
+      .game-console .dice-tray { min-height: 64px; }
+      .game-console .dice-hint, .game-console .dice-result, .game-console .roll-boost { margin-top: 2px; line-height: 1.35; }
+      .game-console .prop-feedback { padding: 4px 8px; }
+    }
+    @media (orientation: landscape) and (min-width: 520px) and (max-height: 560px) {
+      .is-playing .topbar { min-height: 25px; }
+      .game-layout {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        grid-template-rows: auto minmax(66px, 1fr);
+        grid-template-areas: "board players" "board console";
+        column-gap: clamp(10px, 2.5vw, 25px);
+      }
+      .game-board { align-items: center; }
+      .game-console .control { grid-template-columns: minmax(0, 1fr) minmax(68px, 29%); }
+      .game-console .dice-tray { --die-size: clamp(44px, 13vh, 56px); --die-size: clamp(44px, 13dvh, 56px); min-height: 64px; }
+      .game-layout > .players { gap: 6px; }
+      .game-layout .player-identity .avatar { width: clamp(22px, 4vw, 32px); }
+      .game-layout .inventory { width: clamp(55px, 8vw, 88px); }
+    }
+    @media (orientation: landscape) and (min-width: 520px) and (max-height: 380px) {
+      .is-playing .game-title { font-size: 1.25rem; }
+      .game-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+      .game-console .control { grid-template-columns: minmax(0, 1fr) 68px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 手绘棋盘式 UI 原型，玩法数据和概率沿用临时试玩版本。 -->
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="avatar-boy" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#d5e8f0" stroke="#fffaf3" stroke-width="3"/><path d="M13 56c3-9 9-13 19-13s16 4 19 13c-10 8-28 8-38 0Z" fill="#7faec3"/><ellipse cx="32" cy="31" rx="17" ry="18" fill="#f7cdb5" stroke="#aa7464" stroke-width="1.2"/><path d="M14 29c-1-15 7-22 19-22 12 0 18 8 17 20-3-3-4-7-5-10-6 6-16 9-27 8l-2 8Z" fill="#714a3c"/><path d="M20 19c2-8 9-11 16-10" stroke="#916251" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="25" cy="32" rx="1.8" ry="2.3" fill="#614640"/><ellipse cx="39" cy="32" rx="1.8" ry="2.3" fill="#614640"/><path d="M28 39q4 3 8 0" stroke="#a36762" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="21" cy="37" rx="3.3" ry="1.8" fill="#ed9f9a" opacity=".65"/><ellipse cx="43" cy="37" rx="3.3" ry="1.8" fill="#ed9f9a" opacity=".65"/></symbol>
+    <symbol id="avatar-girl" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#f8d9d4" stroke="#fffaf3" stroke-width="3"/><path d="M14 53c2-10 8-15 18-15s16 5 18 15c-8 8-28 9-36 0Z" fill="#9d6652"/><path d="M12 56c4-9 10-13 20-13s16 4 20 13c-10 8-30 8-40 0Z" fill="#d88791"/><ellipse cx="32" cy="31" rx="16" ry="18" fill="#f8cfb8" stroke="#aa7464" stroke-width="1.2"/><path d="M15 31C11 16 20 8 32 8s21 9 18 24l-4 5-1-14c-5-1-8-4-11-7-4 5-10 8-17 9l1 13Z" fill="#845744"/><path d="M22 17q6-7 16-5" stroke="#aa7560" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="25" cy="32" rx="1.8" ry="2.3" fill="#614640"/><ellipse cx="39" cy="32" rx="1.8" ry="2.3" fill="#614640"/><path d="M28 39q4 3 8 0" stroke="#a36762" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="21" cy="37" rx="3.3" ry="1.8" fill="#ed9f9a" opacity=".65"/><ellipse cx="43" cy="37" rx="3.3" ry="1.8" fill="#ed9f9a" opacity=".65"/><path d="M43 13q4-6 6-2 5-3 4 2-2 4-6 3-3 3-5 0Z" fill="#e99098" stroke="#b86e72" stroke-width="1"/></symbol>
+  </svg>
+  <main class="app" id="app">
+    <header class="topbar"><div class="brand"><span class="brand-heart" aria-hidden="true">♥</span>情侣飞行棋</div></header>
+    <section id="setup">
+      <div class="launch-cover">
+        <div class="intro">
+          <h1>下一站，心动</h1>
+          <p class="caption">两个人共用一台手机，轮流掷骰。</p>
+        </div>
+        <div class="hero">
+          <span class="doodle one" aria-hidden="true">♥</span>
+          <span class="doodle two" aria-hidden="true">✦</span>
+          <img class="hero-art" src="插画-甜蜜旅程.png" alt="手绘情侣共同捧着一颗爱心">
+        </div>
+      </div>
+      <div class="setup-card">
+        <h2 class="card-title" id="level-title">今天想玩到什么程度？</h2>
+        <p class="helper" id="level-help">本局锁定所选程度，高档也会抽到较轻松的任务。</p>
+        <div class="levels" id="levels" role="radiogroup" aria-labelledby="level-title" aria-describedby="level-help">
+          <span class="level-highlight" id="level-highlight" aria-hidden="true"></span>
+          <label class="level is-lit">
+            <input type="radio" name="interaction-level" value="0" checked>
+            <span class="level-copy"><strong>轻松甜蜜</strong></span>
+          </label>
+          <label class="level">
+            <input type="radio" name="interaction-level" value="1">
+            <span class="level-copy"><strong>暧昧升温</strong></span>
+          </label>
+          <label class="level">
+            <input type="radio" name="interaction-level" value="2">
+            <span class="level-copy"><strong>大胆挑战</strong></span>
+          </label>
+        </div>
+      </div>
+      <button class="main-button setup-start" id="start" type="button">开始抽先</button>
+    </section>
+    <section id="game" class="hidden" aria-label="游戏棋盘">
+      <div class="game-head">
+        <div><h1 class="game-title">我们的甜蜜旅程</h1><div class="game-sub" id="subtitle"></div></div>
+        <div class="game-actions">
+          <button class="icon-button" id="rules" type="button" aria-label="查看玩法">玩法</button>
+          <button class="icon-button" id="restart" type="button" aria-label="重新开始">重开</button>
+        </div>
+      </div>
+      <div class="game-layout">
+        <div class="players"><div class="player" id="p0" data-player="0"></div><div class="player" id="p1" data-player="1"></div></div>
+        <div class="game-board" id="board-stage">
+          <div class="board-stack">
+            <div class="board-shell">
+              <div class="board" id="board">
+                <div class="board-center" id="dice-target">
+                  <div class="center-inner" aria-hidden="true"></div>
+                  <img class="center-art" src="插画-甜蜜旅程.png" alt="">
+                  <span class="dice-target-label" id="dice-target-label" aria-hidden="true"></span>
+                  <div class="ordinary-notice" id="ordinary-notice" role="status" aria-atomic="true"></div>
+                </div>
+              </div>
+            </div>
+            <div class="board-legend">
+              <span><i class="swatch normal" aria-hidden="true"></i>普通格</span>
+              <span><i class="swatch special" aria-hidden="true">✦</i>神秘格</span>
+              <span><i class="board-legend-icon" aria-hidden="true">♡</i>两人相遇</span>
+            </div>
+          </div>
+        </div>
+        <div class="game-console">
+          <div class="control" id="dice-control">
+            <div>
+              <h2 class="turn-title" id="turn-title">正在抽取先手…</h2>
+              <p class="dice-hint" id="dice-hint">轻点骰子，或拖到棋盘中央</p>
+              <p class="dice-result" id="dice-result" role="status" aria-atomic="true"></p>
+              <p class="roll-boost" id="roll-boost"></p>
+            </div>
+            <div id="dice-tray" class="dice-tray">
+              <div id="dice-shadow" class="dice-shadow" aria-hidden="true"></div>
+              <button id="roll" class="dice-toss" type="button" aria-label="掷骰子" aria-describedby="dice-hint" aria-disabled="true">
+                <span class="dice-view" aria-hidden="true"><span class="dice-camera"><span id="dice-cube" class="dice-cube"></span></span></span>
+              </button>
+            </div>
+          </div>
+          <p class="prop-feedback" id="prop-feedback" role="status" aria-atomic="true"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dialog-heading" tabindex="-1"><div class="dialog" id="dialog"></div></div>
+  <script>
+    const N=36, names=['男生','女生'], $=id=>document.getElementById(id), random=n=>Math.floor(Math.random()*n), pick=a=>a[random(a.length)];
+    const avatar=(i,cls='avatar')=>`<svg class="${cls}" viewBox="0 0 64 64" role="img" aria-label="${names[i]}头像"><use href="#avatar-${i===0?'boy':'girl'}"></use></svg>`;
+    const addedSweetTasks = [
+      { t: "不看手机、没有计划，我们俩在家过一晚，你最喜欢怎么过？", who: "当前玩家" },
+      { t: "和我宅在家里，有什么比出门更好？", who: "当前玩家" },
+      { t: "有哪部电影或剧能代表你，是你想推荐给我看的？", who: "当前玩家" },
+      { t: "你想和我一起做哪道治愈系家常菜？", who: "当前玩家" },
+      { t: "选一首歌，在客厅里跳慢舞，跳完一段主歌就好。", who: "两人一起" },
+      { t: "给另一半做两分钟的足部或手部按摩。", who: "当前玩家" },
+      { t: "哪首歌基本上就是我们自驾游的“专属歌曲”？", who: "当前玩家" },
+      { t: "我们一起旅行时，你最喜欢的回忆是什么？", who: "当前玩家" },
+      { t: "下一次自驾游你想去哪里？为什么？", who: "当前玩家" },
+      { t: "和我一起迷路或打乱计划时，哪一次最好玩？", who: "当前玩家" },
+      { t: "像导游一样描述窗外的风景，整整一分钟。", who: "当前玩家" },
+      { t: "我们身上有什么让你骄傲、想让朋友们知道的？", who: "当前玩家" },
+      { t: "关于我们，你最喜欢讲给别人听的故事是哪一个？", who: "当前玩家" },
+      { t: "看着我们在一起，你学到了什么关于感情的道理？", who: "当前玩家" },
+      { t: "有哪句夸我的话，你跟朋友说过却从没当面对我说？", who: "当前玩家" },
+      { t: "为另一半敬一杯酒，说段祝酒词。", who: "当前玩家" },
+      { t: "让另一半替你决定接下来吃什么或喝什么，事先不许看。", who: "当前玩家" },
+      { t: "我们一起度过一个悠闲的周日早晨，你理想中是什么样子？", who: "当前玩家" },
+      { t: "我们的哪个小习惯是你永远不想失去的？", who: "当前玩家" },
+      { t: "和我一起度过的早晨，有什么是你没想到自己会这么喜欢的？", who: "当前玩家" },
+      { t: "哪个平凡的瞬间让你觉得和我最亲近？", who: "当前玩家" },
+      { t: "和另一半交换一件衣服，穿到今晚结束。", who: "两人一起" },
+      { t: "你在什么时候知道，这就是你想一直选择的感情？", who: "当前玩家" },
+      { t: "因为我们在一起，你在哪方面成长了？", who: "当前玩家" },
+      { t: "关于我们的未来，你最期待的是什么？", who: "当前玩家" },
+      { t: "此刻你想重新对我许下什么承诺？", who: "当前玩家" },
+      { t: "描述你第一次见到我的情景，就像第一次讲这个故事一样。", who: "当前玩家" },
+      { t: "伴着你们第一次约会时播放的那首歌（或最接近的歌），和另一半跳一支慢舞。", who: "两人一起" },
+      { t: "我不在身边时，最近一次让你想起我的是什么？", who: "当前玩家" },
+      { t: "我做的哪件小事让你永远不会腻？", who: "当前玩家" },
+      { t: "此时此刻，你最感激我们之间的什么？", who: "当前玩家" },
+      { t: "哪怕是小事，你希望我多问问你什么？", who: "当前玩家" },
+      { t: "现在就大声、真诚地称赞另一半。", who: "当前玩家" },
+      { t: "牵住另一半的手，接下来五分钟都不许松开。", who: "两人一起" },
+      { t: "给另一半发条消息，说一件你爱TA的地方，哪怕TA就坐在你旁边。", who: "当前玩家" },
+      { t: "大声猜猜另一半此刻在想什么。", who: "当前玩家" },
+      { t: "给另一半一个真心实意的拥抱，整整10秒。", who: "两人一起" },
+      { t: "单膝跪地，发表一段最戏剧化、最夸张的求婚演讲——不需要戒指。", who: "当前玩家" },
+      { t: "像走红毯领奖一样发表获奖感言，感谢另一半“一直包容你”。", who: "当前玩家" },
+      { t: "即兴编一首情歌唱给另一半听——歌词自己现编，唱成什么样都行。", who: "当前玩家" },
+      { t: "用电影预告片的旁白腔调，讲述你们俩史诗般的爱情故事。", who: "当前玩家" },
+      { t: "来一段最狗血的肥皂剧式告白——倒吸一口气、手捂胸口，全套上演。", who: "当前玩家" },
+      { t: "跪着，尽可能戏剧化地宣布另一半身上一个你永远不想改变的地方。", who: "当前玩家" },
+
+      { t: "你是在哪个确切的瞬间知道自己想和我第二次约会的？", who: "当前玩家" },
+      { t: "我身上有什么让你觉得魅力难挡？", who: "当前玩家" },
+      { t: "今晚你一直想对我说的赞美是什么？", who: "当前玩家" },
+      { t: "关于我们这对情侣，你最希望陌生人知道的一件事是什么？", who: "当前玩家" },
+      { t: "你最喜欢的关于我们的回忆是什么？", who: "当前玩家" },
+      { t: "如果今晚是我们第一次见面，你会对我说的第一句话是什么？", who: "当前玩家" },
+      { t: "我做的哪件小事总能让你微笑？", who: "当前玩家" },
+      { t: "今晚你最想和我一起做的一件说走就走的事是什么？", who: "当前玩家" },
+      { t: "哪首歌会让你立刻想到我？", who: "当前玩家" },
+      { t: "如果我们是第一次见面的陌生人，你会对我说的最大胆的搭讪台词是什么？", who: "当前玩家" },
+      { t: "作为一对情侣，我们有什么让你感到骄傲的地方？", who: "当前玩家" },
+      { t: "你最喜欢拿我的什么来开玩笑？", who: "当前玩家" },
+      { t: "如果要用三个词形容我们的关系，你会选哪三个？", who: "当前玩家" },
+      { t: "我调情的方式里，有什么让你觉得很迷人却从没告诉过我？", who: "当前玩家" },
+      { t: "有什么昵称是你想过叫我、却从没叫出口的？", who: "当前玩家" },
+      { t: "在我们吵架与和好的方式中，你最喜欢哪一点？", who: "当前玩家" },
+      { t: "陌生人对我的哪句称赞让你暗自骄傲？", who: "当前玩家" },
+      { t: "我们的第一次约会中，有什么是你想再经历一次的？", who: "当前玩家" },
+      { t: "我不经意间做的最有魅力的事是什么？", who: "当前玩家" },
+      { t: "此刻你想为我们说一段什么样的祝酒词？", who: "当前玩家" },
+      { t: "关于我们相识的方式，如果可以，你想改变什么？", who: "当前玩家" },
+      { t: "就在原地，和另一半跳15秒慢舞。", who: "两人一起" },
+      { t: "在另一半耳边轻声说出你能想到的最甜的话。", who: "当前玩家" },
+      { t: "现在就大声重现你们第一次约会时的开场白。", who: "当前玩家" },
+      { t: "和另一半对视30秒，不许笑。", who: "两人一起" },
+      { t: "在另一半开口之前，猜猜今晚TA最喜欢的是什么。", who: "当前玩家" },
+      { t: "不用餐具，只用手喂另一半吃一口东西。", who: "当前玩家" },
+      { t: "现在就大声告诉另一半，TA身上让你着迷的三点。", who: "当前玩家" },
+      { t: "在餐巾纸上写一句情话，递给另一半。", who: "当前玩家" },
+      { t: "为另一半唱一句情歌。", who: "当前玩家" },
+      { t: "给另一半一个缓慢而绵长的拥抱，持续20秒。", who: "两人一起" },
+      { t: "请另一半用1到10分给你的撩人功力打分。", who: "当前玩家" },
+      { t: "让另一半替你选下一杯饮料，不许问。", who: "当前玩家" },
+      { t: "真诚地称赞另一半一件与外表无关的事。", who: "当前玩家" },
+      { t: "牵起手，直到你的下一轮之前都不许松开。", who: "两人一起" },
+      { t: "用电影预告片的口吻，给另一半讲你们初吻的故事。", who: "当前玩家" },
+      { t: "现在就举起酒杯，为你们共同的未来干杯。", who: "两人一起" },
+      { t: "只用与另一半名字首字母（或拼音首字母）相同的词来称赞TA。", who: "当前玩家" },
+      { t: "告诉另一半：今晚有哪件事是你希望五年后还记得的。", who: "当前玩家" },
+      { t: "给另一半起一个今晚专用的俏皮昵称，接下来20分钟每次跟TA说话都要用它。", who: "当前玩家" },
+      { t: "告诉另一半，朋友曾经对你说过的关于TA的最好听的话。", who: "当前玩家" },
+      { t: "告诉另一半一件小事：你很感激TA在这件事上从未放弃。", who: "当前玩家" },
+    ];
+    const addedWarmTasks = [
+      { t: "这周，你最想和我一起尝试哪件我们俩都没做过的事？", who: "当前玩家" },
+      { t: "尝试新的亲密互动时，我怎么做会让你更安心？", who: "当前玩家" },
+      { t: "我无意中做过的哪件事，让你突然很想靠近我？", who: "当前玩家" },
+      { t: "闭上眼时，我的声音、手心的温度和靠近的感觉，哪一样最让你心动？", who: "当前玩家" },
+      { t: "我发给你的哪句话，让你忍不住回看？", who: "当前玩家" },
+      { t: "今晚，你最希望我主动做哪件亲密小事？", who: "当前玩家" },
+      { t: "我说过哪句话，让你明明有点害羞，却还想再听一遍？", who: "当前玩家" },
+      { t: "有哪一幕是你梦见过、醒来后还想和我一起重现的？", who: "当前玩家" },
+      { t: "我碰你的手背、肩膀或头发时，哪个小动作最容易让你心动？", who: "当前玩家" },
+      { t: "你想用什么暗号告诉我「现在想亲你」？", who: "当前玩家" },
+      { t: "如果今晚我们假装刚认识，你想让我怎么跟你搭讪？", who: "当前玩家" },
+      { t: "如果用家里的一样食物或饮品设计一个双人小游戏，你会怎么玩？", who: "当前玩家" },
+      { t: "哪种亲密互动让你好奇，却一直不好意思提？", who: "当前玩家" },
+      { t: "如果今晚要在家里偷偷约会，你想选哪个角落？", who: "当前玩家" },
+      { t: "你最想看我做哪件大胆又浪漫的事？", who: "当前玩家" },
+      { t: "我身上哪个小细节，常让你忍不住多看一眼？", who: "当前玩家" },
+      { t: "如果今晚在家玩角色扮演，你想让我演谁？", who: "当前玩家" },
+      { t: "有什么事明明让你心动，你却很不好意思承认？", who: "当前玩家" },
+      { t: "如果给今晚的约会加一样小道具，你会选什么？", who: "当前玩家" },
+      { t: "一个人待着时，想起我们之间的哪个瞬间会让你忍不住笑或脸红？", who: "当前玩家" },
+      { t: "如果把我说过的一句话写在纸条上，只留给你，你会选哪句？", who: "当前玩家" },
+      { t: "先伸手牵你、直说想抱你、靠近后问一句「可以吗」，哪种邀请最让你心动？", who: "当前玩家" },
+      { t: "如果今晚由我来带节奏，你最愿意让我决定哪件事？", who: "当前玩家" },
+
+      { t: "给我一个吻，就像终于见到了想了一整天的人。", who: "两人一起" },
+      { t: "试着只用一只手帮我取下一件配饰，比如发夹、围巾或手链。没戴配饰的话，就替我挽一下袖口。", who: "当前玩家" },
+      { t: "让我闭上眼。你用指尖在我的手心画个图案，让我猜是什么。", who: "两人一起" },
+      { t: "靠近我，抱我十秒。松开前，在我耳边说一句你刚才最想说的话。", who: "两人一起" },
+      { t: "在我的额头、脸颊和手背各亲一下，顺序由我来定。", who: "两人一起" },
+      { t: "单膝跪下，认真问我：「今晚愿不愿意和我再约会一次？」", who: "当前玩家" },
+      { t: "挑一件你身上的小物件交给我，作为今晚的信物。告诉我，为什么选它。", who: "当前玩家" },
+      { t: "和我站在墙边，慢慢靠近。看着我的眼睛问：「我可以吻你吗？」", who: "两人一起" },
+      { t: "给对方三个选项：牵手、拥抱、亲吻。由对方选一个，你来主动。", who: "两人一起" },
+      { t: "面对面十指相扣，轮流说出一个此刻最想做的小动作。挑一个双方都想做的试试。", who: "两人一起" },
+      { t: "各自在纸上写下一件今晚想一起做的大胆小事，同时翻开，看看有没有想到同一件。", who: "两人一起" },
+      { t: "让我在你耳边慢慢说一句情话。你只用一个眼神告诉我，要不要再说一句。", who: "两人一起" },
+      { t: "闭上眼，听我说两句情话。猜猜哪一句是我刚刚现编的。", who: "两人一起" },
+      { t: "和我对视十秒。最后用一句话，让对方舍不得移开视线。", who: "两人一起" },
+      { t: "接下来十五秒不说话。只用手势邀请我牵手、拥抱或跳舞，让我猜你的意思。", who: "两人一起" },
+      { t: "告诉我一个你从没向别人开口、但愿意和我试试的亲密小愿望。听完后，由两个人一起决定要不要试。", who: "两人一起" },
+    ];
+    const addedDaringTasks = [
+      { t: "哪种调情，你只会在我面前放开来做？", who: "当前玩家" },
+      { t: "哪一次我们只是对视，你就很想先吻我？", who: "当前玩家" },
+      { t: "如果我来带节奏，哪种亲密互动会让你期待，又觉得安心？", who: "当前玩家" },
+      { t: "如果不能碰我，只能用眼神和声音，你会怎么让我主动靠近？", who: "当前玩家" },
+      { t: "你看过的哪段影视片段，光靠气氛就让你觉得很撩？", who: "当前玩家" },
+      { t: "如果今晚让你安排一个只属于我们的亲密时刻，你会先做什么？", who: "当前玩家" },
+      { t: "如果在家复刻一场屋顶约会，你最想保留哪个细节？", who: "当前玩家" },
+      { t: "我说哪句话，会让你突然想吻我？", who: "当前玩家" },
+      { t: "有什么关于我们的亲密幻想，你还没找到合适的时机告诉我？", who: "当前玩家" },
+      { t: "哪一次在人群里，我一个小动作就让你很想靠近我？", who: "当前玩家" },
+      { t: "我们哪次约会的气氛，最值得在家重新布置一次？", who: "当前玩家" },
+      { t: "你最想让我见识一下你哪种还没用过的调情本事？", who: "当前玩家" },
+      { t: "我们接过的吻里，哪个你现在还记得特别清楚？", who: "当前玩家" },
+      { t: "如果约好了今晚可以给彼此一个亲昵的小惊喜，你希望我怎么做？", who: "当前玩家" },
+      { t: "如果在客厅铺块毯子当作夜间野餐，你最想跟我一起做什么？", who: "当前玩家" },
+      { t: "如果旁人都看不懂，只有我看得出来，你会用什么动作告诉我你想靠近？", who: "当前玩家" },
+      { t: "我们之间的哪个亲密瞬间，你想今晚再来一次？", who: "当前玩家" },
+      { t: "哪一次我们明明没碰到彼此，你却特别想先伸手？", who: "当前玩家" },
+      { t: "忙到一半时，想起我的哪个动作最容易让你分神？", who: "当前玩家" },
+      { t: "你看过哪段调情桥段，最想和我在家试演一次？", who: "当前玩家" },
+
+      { t: "松松握住我的手，约好谁轻捏一下就松开。对视十秒，想靠近的人先开口。", who: "两人一起" },
+      { t: "凑到我耳边，小声邀请我牵手、拥抱或接吻。等我回答，再继续。", who: "两人一起" },
+      { t: "用耳语告诉我，你此刻最想怎么吻我。说完停一下，等我回你一句。", who: "当前玩家" },
+      { t: "邀请我坐到你面前。看着我的眼睛，用你最有魅力的语气，说出一件想让我为你做的浪漫小事。", who: "两人一起" },
+      { t: "帮我解开外套最上面的一颗扣子，或替我摘下围巾。慢一点，看看谁先移开视线。", who: "两人一起" },
+      { t: "牵起我的手，让我轻轻碰一下你选的位置：手心、肩膀或脸颊。你说开始，我再动。", who: "两人一起" },
+      { t: "坐到我身边，慢慢靠近。把头靠在我肩上，或者直说：「我有点想吻你。」", who: "当前玩家" },
+      { t: "写一句只有我们懂的情话，藏在家里。明天谁先找到，就把它读给对方听。", who: "两人一起" },
+      { t: "拉起我的手，贴在你的脸颊上几秒。然后告诉我，你想让我再靠近一点，还是就这样。", who: "两人一起" },
+      { t: "用三句话告诉我：你想做哪件亲密小事、想怎么开始、希望我怎么回应。说完听听我的答案。", who: "两人一起" },
+      { t: "在墙边面对我，留出半步的距离。问我愿不愿意接吻，让我决定要不要走完那半步。", who: "当前玩家" },
+      { t: "站在我面前，全程不说话，只用一个眼神或动作撩我。看看我能不能猜到你的意思。", who: "当前玩家" },
+      { t: "像裁判一样，说出我做过的一件让你心动的「犯规」小事。然后问我愿不愿意用一个拥抱领罚。", who: "当前玩家" },
+      { t: "和我十指相扣，举到我们中间。对视几秒，两人都点头后再吻一下。", who: "当前玩家" },
+      { t: "轮流说一句「今晚我想和你……」。从两个答案里选一件彼此都愿意的事，试试第一步。", who: "两人一起" },
+      { t: "接吻前，各自说一个喜欢对方把手放的位置，比如肩膀、手臂或背上。试过后，再说说最心动的是哪一秒。", who: "两人一起" },
+      { t: "挑一件手边的东西，比如丝巾、暖毛巾或一首歌，给对方安排三十秒的亲密时光。先让对方选要不要参加。", who: "当前玩家" },
+      { t: "看着我的眼睛，用三种不同的语气叫我的名字。让我选一种，留到今晚悄悄叫。", who: "当前玩家" },
+      { t: "先在我耳边说一句只有我们懂的情话。如果我们都想继续，再给彼此一个慢一点的吻。", who: "两人一起" },
+      { t: "轮流撩对方，每人只用一个眼神、一句话或一个动作。谁先笑，就说出刚才最想藏住的那句情话。", who: "两人一起" },
+    ];
+    const tasks = [
+      [
+        { t: '分享一件最近让你开心的小事。', who: '当前玩家' },
+        { t: '两人各说一个最喜欢的共同回忆。', who: '两人一起' },
+        { t: '说出对方一个让你心动的小习惯。', who: '当前玩家' },
+        { t: '猜猜对方现在最想一起做什么。', who: '两人一起' },
+        { t: '给对方一个真诚的夸奖。', who: '当前玩家' },
+        { t: '对方说说这段关系中最珍惜的一件事。', who: '对方' },
+        { t: '一起给下一次约会想一个主题。', who: '两人一起' },
+        { t: '一起模仿对方的招牌表情。', who: '两人一起' },
+        ...addedSweetTasks
+      ],
+      [
+        { t: '对视十秒，然后悄悄说一句情话。', who: '两人一起' },
+        { t: '牵着对方的手，说一个想一起完成的愿望。', who: '两人一起' },
+        { t: '如果双方愿意，给对方一个亲吻。', who: '两人一起' },
+        { t: '靠近对方耳边，轻声说出心动的瞬间。', who: '当前玩家' },
+        ...addedWarmTasks
+      ],
+      [
+        { t: '分享一个只想和对方一起尝试的亲密约会想法。', who: '当前玩家' },
+        { t: '在双方愿意的前提下，亲吻对方选择的部位。', who: '两人一起' },
+        { t: '告诉对方，你最喜欢怎样被亲近。', who: '当前玩家' },
+        { t: '两人各说一个想尝试的亲密小挑战，并选择是否尝试。', who: '两人一起' },
+        ...addedDaringTasks
+      ]
+    ];
+    const meetings=[{t:'对视十秒，轮流说一句让对方心动的话。',who:'两人一起',level:0},{t:'一起回忆第一次见面时的印象。',who:'两人一起',level:0},{t:'一起摆一个只属于你们的合照姿势。',who:'两人一起',level:0},{t:'如果双方愿意，拥抱对方十秒。',who:'两人一起',level:0},{t:'互相在耳边说一句悄悄话。',who:'两人一起',level:1},{t:'分享一个想一起尝试的亲密约会点子。',who:'两人一起',level:2}];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const levelTrack = $('levels');
+    const levelHighlight = $('level-highlight');
+    const levelOptions = [...levelTrack.querySelectorAll('.level')];
+    const levelRadios = levelOptions.map(option => option.querySelector('input'));
+    const levelSlideMs = 330;
+    let level = Number(levelRadios.find(radio => radio.checked)?.value ?? 0);
+    let s = null, timer = null;
+    let levelAnimation = null, levelToneTimer = null;
+
+    function syncLevelTone() {
+      levelOptions.forEach((option, index) => option.classList.toggle('is-lit', index === level));
+    }
+
+    function positionLevelHighlight(slide = false) {
+      const option = levelOptions[level].getBoundingClientRect();
+      if (!option.width) return;
+
+      const track = levelTrack.getBoundingClientRect();
+      const highlightStyle = getComputedStyle(levelHighlight);
+      const baseWidth = parseFloat(highlightStyle.width);
+      if (!(baseWidth > 0)) return;
+      const x = option.left - track.left - levelTrack.clientLeft;
+      const target = `translateX(${x}px) scaleX(${option.width / baseWidth})`;
+      const shouldSlide = slide && !reduceMotion.matches && levelTrack.hasAttribute('data-positioned') &&
+        typeof levelHighlight.animate === 'function';
+      const from = shouldSlide ? highlightStyle.transform : 'none';
+
+      levelAnimation?.cancel();
+      levelAnimation = null;
+      clearTimeout(levelToneTimer);
+      levelHighlight.style.transform = target;
+      levelTrack.dataset.positioned = '';
+      if (!shouldSlide || from === 'none') {
+        syncLevelTone();
+        return;
+      }
+
+      const animation = levelHighlight.animate([{ transform: from }, { transform: target }], {
+        duration: levelSlideMs, easing: 'cubic-bezier(.22, .76, .28, 1.14)'
+      });
+      levelAnimation = animation;
+      levelToneTimer = setTimeout(syncLevelTone, 210);
+      animation.finished.then(() => {
+        if (levelAnimation !== animation) return;
+        levelAnimation = null;
+        clearTimeout(levelToneTimer);
+        syncLevelTone();
+      }, () => {});
+    }
+
+    levelRadios.forEach(radio => radio.addEventListener('change', () => {
+      if (!radio.checked || s) return;
+      level = Number(radio.value);
+      positionLevelHighlight(true);
+    }));
+    const alignLevels = () => positionLevelHighlight();
+    window.addEventListener('resize', alignLevels);
+    reduceMotion.addEventListener?.('change', alignLevels);
+    document.fonts?.ready.then(alignLevels);
+    document.fonts?.addEventListener?.('loadingdone', alignLevels);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(alignLevels).observe(levelTrack);
+    alignLevels();
+
+    const needsViewportFallback = !CSS.supports('height', '100dvh');
+    const needsBoardFallback = !CSS.supports('height', '1cqh');
+    function fitLegacyGameViewport() {
+      if (needsViewportFallback) {
+        const viewport = window.visualViewport;
+        const height = viewport?.scale === 1 ? viewport.height : window.innerHeight;
+        $('app').style.setProperty('--play-height', `${height}px`);
+      }
+      if (needsBoardFallback) {
+        const stage = $('board-stage');
+        stage.style.setProperty('--board-available-height', `${stage.clientHeight}px`);
+      }
+    }
+    if (needsViewportFallback || needsBoardFallback) {
+      window.addEventListener('resize', fitLegacyGameViewport);
+      window.visualViewport?.addEventListener('resize', fitLegacyGameViewport);
+      if (needsBoardFallback && typeof ResizeObserver === 'function') {
+        new ResizeObserver(fitLegacyGameViewport).observe($('board-stage'));
+      }
+    }
+    const positions=[];for(let x=0;x<10;x++)positions.push([x,0]);for(let y=1;y<11;y++)positions.push([9,y]);for(let x=8;x>=0;x--)positions.push([x,10]);for(let y=9;y>=2;y--)positions.push([0,y]);
+    function makeBoard(){let board=Array(N+1).fill('normal');for(let i=1;i<N;i++)if(Math.random()<.7)board[i]=Math.random()<.26?'prize':'task';return board}
+    let taskExit = null;
+
+    function showDialog(content) {
+      const overlay = $('overlay');
+      const dialog = $('dialog');
+      if (overlay.classList.contains('hidden')) {
+        // Commit the closed style even when another dialog opens in the same turn.
+        void getComputedStyle(dialog).animationName;
+      }
+      dialog.innerHTML = content;
+      overlay.classList.remove('hidden');
+      $('app').inert = true;
+      syncDiceAvailability();
+      dialog.querySelector('button')?.focus({ preventScroll: true });
+    }
+    function closeDialog() {
+      const dialog = $('dialog');
+      $('overlay').classList.add('hidden');
+      $('overlay').classList.remove('draw-overlay');
+      const animations = taskExit;
+      taskExit = null;
+      animations?.forEach(animation => animation.cancel());
+      dialog.inert = false;
+      dialog.innerHTML = '';
+      $('app').inert = false;
+      syncDiceAvailability();
+    }
+
+    async function dismissTask(afterClose) {
+      const game = s;
+      if (game?.phase !== 'task' || taskExit) return;
+
+      const overlay = $('overlay');
+      const dialog = $('dialog');
+      if (!reduceMotion.matches && typeof dialog.animate === 'function' && typeof overlay.animate === 'function') {
+        const { transform, opacity } = getComputedStyle(dialog);
+        const timing = { duration: 200, easing: 'cubic-bezier(.3, 0, .6, 1)', fill: 'forwards' };
+        const animations = [];
+        taskExit = animations;
+        dialog.inert = true;
+        try {
+          // Start from the current frame if the user taps during the entry animation.
+          animations.push(dialog.animate([
+            { transform, opacity },
+            { transform: 'scale(.94)', opacity }
+          ], timing));
+          animations.push(overlay.animate([{ opacity: 1 }, { opacity: 0 }], timing));
+          await Promise.allSettled(animations.map(animation => animation.finished));
+        } catch {
+          // An unavailable exit animation must not hold up the turn.
+        }
+        if (taskExit !== animations || s !== game) return;
+      }
+
+      closeDialog();
+      afterClose();
+    }
+
+    async function animateFirstDraw(draw, winner) {
+      const orbit = draw.querySelector('.draw-orbit');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !orbit.animate) return;
+
+      const seats = [...orbit.querySelectorAll('.draw-seat')];
+      const spinTiming = { duration: 1460, easing: 'cubic-bezier(.44, .10, .22, 1)', fill: 'forwards' };
+      const spin = orbit.animate({ transform: ['rotate(0deg)', 'rotate(900deg)'] }, spinTiming);
+      // Counter-rotate the faces so the players stay recognizable during the draw.
+      const portraits = seats.map(seat => seat.firstElementChild.animate(
+        { transform: ['rotate(0deg)', 'rotate(-900deg)'] }, spinTiming
+      ));
+      await Promise.all([spin, ...portraits].map(animation => animation.finished));
+
+      draw.classList.add('is-settling');
+      const arrivals = seats.map((seat, player) => seat.animate(
+        [
+          { transform: 'translateX(var(--draw-offset))', opacity: 1 },
+          { transform: 'translateX(0)', opacity: player === winner ? 1 : 0 }
+        ],
+        { duration: 380, easing: 'cubic-bezier(.2, .75, .25, 1)', fill: 'forwards' }
+      ));
+      await Promise.all(arrivals.map(animation => animation.finished));
+    }
+
+    async function begin() {
+      if (s) return;
+      const game = {
+        board: makeBoard(), pos: [0, 0], turn: random(2), skip: [0, 0],
+        shield: [0, 0], ticket: [0, 0], boost: [0, 0], phase: 'drawing',
+        seen: {}, current: null, changes: 0, round: 1, rolled: null, rolledBonus: 0, message: ''
+      };
+      s = game;
+      $('setup').inert = true;
+      $('overlay').classList.add('draw-overlay');
+      showDialog(`
+        <div class="first-draw" id="first-draw">
+          <h2 id="dialog-heading" aria-live="polite">正在抽先…</h2>
+          <div class="draw-stage" aria-hidden="true">
+            <span class="draw-heart">♥</span>
+            <div class="draw-orbit">
+              <div class="draw-seat" data-player="0">${avatar(0)}</div>
+              <div class="draw-seat" data-player="1">${avatar(1)}</div>
+            </div>
+          </div>
+          <button type="button" class="main-button" id="enter-board" disabled>进入棋盘</button>
+        </div>`);
+      $('overlay').focus({ preventScroll: true });
+
+      const draw = $('first-draw');
+      try {
+        await animateFirstDraw(draw, game.turn);
+      } catch {
+        // A cancelled animation still leads to the draw result.
+      }
+      if (s !== game) return;
+
+      game.phase = 'draw-result';
+      draw.dataset.winner = String(game.turn);
+      for (const element of draw.querySelectorAll('.draw-orbit, .draw-seat, .avatar')) {
+        for (const animation of element.getAnimations?.() ?? []) animation.cancel();
+      }
+      $('dialog-heading').textContent = names[game.turn] + '先走！';
+      const enter = $('enter-board');
+      enter.onclick = enterBoard;
+      enter.disabled = false;
+      enter.focus({ preventScroll: true });
+    }
+
+    function enterBoard() {
+      if (s?.phase !== 'draw-result') return;
+      s.phase = 'ready';
+      s.message = names[s.turn] + '先出发！';
+      closeDialog();
+      $('setup').classList.add('hidden');
+      $('setup').inert = false;
+      $('game').classList.remove('hidden');
+      $('app').classList.add('is-playing');
+      render();
+      fitLegacyGameViewport();
+      window.scrollTo(0, 0);
+      $('roll').focus({ preventScroll: true });
+    }
+    function drawTask(meet=false,changed=false){let pool=meet?meetings.filter(x=>x.level<=level):tasks.slice(0,level+1).flat();let key=meet?'meet':String(s.pos[s.turn]);let used=s.seen[key]||[];let available=pool.filter(x=>!used.includes(x.t));if(!available.length)available=pool.filter(x=>x.t!==s.current?.t);s.current=pick(available.length?available:pool);s.seen[key]=[...used,s.current.t];if(!changed)s.changes=0;s.phase='task';s.meet=meet;s.message=meet?'甜蜜相遇':'神秘互动';render()}
+    function finish(jackpot=false){s.phase='end';s.message=names[s.turn]+'抵达终点！';s.jackpot=jackpot;render()}
+    function endTurn(){s.round++;s.turn=1-s.turn;s.current=null;if(s.skip[s.turn]>0){s.skip[s.turn]--;s.phase='skipped';s.message=names[s.turn]+'暂停这一回合';}else{s.phase='ready';s.message='轮到'+names[s.turn]+'出发啦'}render()}
+    function destination(pos,delta){let x=pos+delta;if(x>N)x=N-(x-N);return Math.max(0,x)}
+    function land() {
+      const game = s;
+      const position = game.pos[game.turn];
+      if (position === N) { finish(); return; }
+      if (position !== 0 && game.pos[0] === game.pos[1]) { drawTask(true); return; }
+      if (game.board[position] === 'task') { drawTask(); return; }
+      if (game.board[position] === 'prize') { prize(); return; }
+
+      game.phase = 'moving';
+      game.message = '本回合结束';
+      render();
+      timer = setTimeout(() => {
+        if (s === game && game.phase === 'moving') endTurn();
+      }, 1400);
+    }
+    let activeHop = null;
+
+    function walkPath(from, delta) {
+      const path = [];
+      let previous = from;
+      for (let step = 1; step <= Math.abs(delta); step++) {
+        const next = destination(from, Math.sign(delta) * step);
+        if (next === previous) break;
+        path.push(next);
+        previous = next;
+      }
+      return path;
+    }
+
+    async function animateWalk(game, player, path) {
+      const board = $('board');
+      const tiles = [...board.querySelectorAll('.tile')];
+      let current = tiles[game.pos[player]];
+      if (tiles.length !== positions.length || !current) return;
+
+      const origin = current.querySelector('.piece.active');
+      const trace = new Set([current]);
+      const token = document.createElement('span');
+      token.className = 'walking-token';
+      token.setAttribute('aria-hidden', 'true');
+      token.innerHTML = avatar(player, 'piece active');
+      board.appendChild(token);
+
+      function pointAt(element) {
+        const { left, top } = board.getBoundingClientRect();
+        const rect = element.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2 - left, y: rect.top + rect.height / 2 - top };
+      }
+      const pose = ({ x, y }, scale = 1) => `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale})`;
+      let restingOn = origin ?? current;
+      const placeToken = () => { token.style.transform = pose(pointAt(restingOn)); };
+
+      origin?.classList.add('walk-origin');
+      current.classList.add('walk-current');
+      placeToken();
+      window.addEventListener('resize', placeToken);
+      try {
+        for (const [index, cell] of path.entries()) {
+          if (s !== game) return;
+          const next = tiles[cell];
+          const hopEnabled = !reduceMotion.matches && typeof token.animate === 'function';
+          if (hopEnabled) {
+            const from = pointAt(restingOn);
+            const to = pointAt(next);
+            const arc = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - 10 };
+            const hop = token.animate([
+              { transform: pose(from) },
+              { transform: pose(arc, 1.08), offset: .45 },
+              { transform: pose(to, .94), offset: .82 },
+              { transform: pose(to) }
+            ], { duration: 230, easing: 'ease-in-out', fill: 'forwards' });
+            activeHop = hop;
+            await hop.finished.catch(() => {});
+            if (activeHop === hop) activeHop = null;
+            if (s !== game) return;
+            restingOn = next;
+            placeToken();
+            hop.cancel();
+          } else {
+            restingOn = next;
+            placeToken();
+          }
+          current.classList.remove('walk-current');
+          current.classList.add('walk-passed');
+          current = next;
+          current.classList.add('walk-current');
+          trace.add(current);
+          $('dice-hint').textContent = `${index + 1} / ${path.length} 步`;
+          const dwell = index === path.length - 1 ? 165 : hopEnabled ? 70 : 140;
+          await new Promise(resolve => setTimeout(resolve, dwell));
+        }
+      } finally {
+        window.removeEventListener('resize', placeToken);
+        token.remove();
+        origin?.classList.remove('walk-origin');
+        trace.forEach(tile => tile.classList.remove('walk-current', 'walk-passed'));
+      }
+    }
+
+    async function move(delta) {
+      if (!s || s.phase === 'walking') return;
+      const game = s;
+      const player = game.turn;
+      const path = walkPath(game.pos[player], delta);
+      if (path.length) {
+        game.phase = 'walking';
+        game.message = names[player] + '正在走棋';
+        renderTurn();
+        $('dice-hint').textContent = `0 / ${path.length} 步`;
+        await animateWalk(game, player, path);
+        if (s !== game) return;
+        game.pos[player] = path.at(-1);
+      }
+      land();
+    }
+    function prize(){let valid=[];for(let d=-6;d<=6;d++){if(!d)continue;let x=destination(s.pos[s.turn],d);if(x!==s.pos[s.turn]&&(x===N||x===0||s.board[x]==='normal')&&x!==s.pos[1-s.turn])valid.push(d)}let options=['skip','swap','follow','home','shield','boost','ticket'];if(valid.length)options.push('move','move','move');if(Math.random()<.015){s.pos[s.turn]=N;finish(true);return}let kind=pick(options),delta=0,negative=kind==='skip'||kind==='home';if(kind==='move'){delta=pick(valid);negative=delta<0}let descriptions={skip:'暂停下一回合',swap:'和对方交换位置',follow:s.pos[1-s.turn]===0?'跟随对方，回到起点':'跟随对方，触发相遇',home:'回到起点',shield:'获得一次免罚机会',boost:'下回合额外前进 2 格',ticket:'获得一张位置互换券',move:(delta>0?'前进 ':'后退 ')+Math.abs(delta)+' 格'};s.pending={kind,delta};s.message=descriptions[kind];s.phase=negative&&s.shield[s.turn]>0?'protect':'prize';render()}
+    function applyPrize() {
+      if (!s?.pending || (s.phase !== 'prize' && s.phase !== 'protect')) return;
+      const { kind, delta } = s.pending;
+      const player = s.turn;
+      const other = 1 - player;
+      delete s.pending;
+      closeDialog();
+      switch (kind) {
+        case 'move':
+          move(delta);
+          return;
+        case 'follow':
+        case 'home':
+          s.pos[player] = kind === 'home' ? 0 : s.pos[other];
+          land();
+          return;
+        case 'skip':
+          s.skip[player]++;
+          s.propFeedback = `${names[player]}的下一回合暂停。`;
+          break;
+        case 'shield':
+          s.shield[player]++;
+          s.propFeedback = `${names[player]}获得一次免罚机会。`;
+          break;
+        case 'boost':
+          s.boost[player] += 2;
+          s.propFeedback = `${names[player]}下次掷骰额外前进 ${s.boost[player]} 格。`;
+          break;
+        case 'ticket':
+          s.ticket[player]++;
+          s.propFeedback = `${names[player]}获得一张位置互换券。`;
+          break;
+        case 'swap':
+          [s.pos[player], s.pos[other]] = [s.pos[other], s.pos[player]];
+          s.propFeedback = '双方棋子已交换位置。';
+          break;
+      }
+      endTurn();
+    }
+    const diceTray = $('dice-tray');
+    const diceTarget = $('dice-target');
+    const dice = $('roll');
+    const diceCube = $('dice-cube');
+    const diceShadow = $('dice-shadow');
+    const tapThrow = { x: .65, y: -.4 };
+    const diceFaces = [
+      { plane: 'rotateY(0deg)', x: 0, y: 0, pips: [5] },
+      { plane: 'rotateY(90deg)', x: 0, y: -90, pips: [1, 9] },
+      { plane: 'rotateX(90deg)', x: -90, y: 0, pips: [1, 5, 9] },
+      { plane: 'rotateX(-90deg)', x: 90, y: 0, pips: [1, 3, 7, 9] },
+      { plane: 'rotateY(-90deg)', x: 0, y: 90, pips: [1, 3, 5, 7, 9] },
+      { plane: 'rotateY(180deg)', x: 0, y: 180, pips: [1, 3, 4, 6, 7, 9] }
+    ];
+    diceFaces.forEach(({ plane, pips }, index) => {
+      const face = document.createElement('span');
+      face.className = 'dice-face';
+      face.dataset.value = String(index + 1);
+      face.style.setProperty('--face-plane', plane);
+      for (const pip of pips) {
+        const dot = document.createElement('span');
+        dot.className = 'dice-pip';
+        dot.style.gridArea = `${Math.ceil(pip / 3)} / ${(pip - 1) % 3 + 1}`;
+        face.appendChild(dot);
+      }
+      diceCube.appendChild(face);
+    });
+
+    const diceHome = { x: 0, y: 0 };
+    const diceHelp = '轻点骰子，或拖到棋盘中央';
+    let dicePosition = diceHome;
+    let diceFace = diceFaces[0];
+    let dicePointer = null;
+    let ignoreDiceClick = false;
+    let diceAnimations = null;
+
+    function canRoll() {
+      return s?.phase === 'ready' && $('overlay').classList.contains('hidden');
+    }
+
+    function syncDiceAvailability() {
+      const available = canRoll();
+      dice.setAttribute('aria-disabled', String(!available));
+      if (!available) cancelDiceDrag();
+    }
+
+    function trayCenter() {
+      const { left, top, width, height } = diceTray.getBoundingClientRect();
+      return { x: left + width / 2, y: top + height / 2 };
+    }
+
+    function isOverDiceTarget({ clientX, clientY }) {
+      const { left, right, top, bottom } = diceTarget.getBoundingClientRect();
+      return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
+    }
+
+    function setDiceTarget(state, label = '') {
+      if (state) diceTarget.dataset.drop = state;
+      else delete diceTarget.dataset.drop;
+      $('dice-target-label').textContent = label;
+    }
+
+    function positionFromPointer(event) {
+      const origin = trayCenter();
+      return {
+        x: event.clientX - dicePointer.gripX - origin.x,
+        y: event.clientY - dicePointer.gripY - origin.y
+      };
+    }
+
+    function placeDice(point) {
+      dicePosition = point;
+      diceTray.style.setProperty('--die-x', `${point.x}px`);
+      diceTray.style.setProperty('--die-y', `${point.y}px`);
+    }
+
+    function resetDiceTilt() {
+      diceTray.style.removeProperty('--tip-x');
+      diceTray.style.removeProperty('--tip-y');
+    }
+
+    function showDiceFace(face) {
+      diceFace = face;
+      diceCube.style.setProperty('--face-x', `${face.x}deg`);
+      diceCube.style.setProperty('--face-y', `${face.y}deg`);
+    }
+
+    function returnDiceToTray() {
+      placeDice(diceHome);
+      resetDiceTilt();
+      delete diceTray.dataset.state;
+      setDiceTarget();
+    }
+
+    function cancelDiceDrag() {
+      if (!dicePointer) return;
+      const { id } = dicePointer;
+      dicePointer = null;
+      ignoreDiceClick = true;
+      if (dice.hasPointerCapture?.(id)) dice.releasePointerCapture(id);
+      returnDiceToTray();
+      $('dice-hint').textContent = diceHelp;
+    }
+
+    async function animateDice(value, direction, droppedInCenter) {
+      const face = diceFaces[value - 1];
+      const start = dicePosition;
+      const origin = trayCenter();
+      const area = diceTarget.getBoundingClientRect();
+      const center = { x: area.left + area.width / 2 - origin.x, y: area.top + area.height / 2 - origin.y };
+      const margin = dice.offsetWidth * .85 + 8;
+      const rangeX = Math.max(0, area.width / 2 - margin);
+      const rangeY = Math.max(0, area.height / 2 - margin);
+      const insideTarget = ({ x, y }) => ({
+        x: Math.min(center.x + rangeX, Math.max(center.x - rangeX, x)),
+        y: Math.min(center.y + rangeY, Math.max(center.y - rangeY, y))
+      });
+      const landing = droppedInCenter
+        ? insideTarget({ x: start.x + direction.x * 20, y: start.y + direction.y * 14 })
+        : center;
+      const apex = insideTarget({ x: landing.x + direction.x * 25, y: landing.y - 34 });
+      const bounce = insideTarget({ x: landing.x, y: landing.y - 10 });
+      const translate = ({ x, y }) => `translate(${x}px, ${y}px)`;
+      const rotate = (x, y) => `rotateX(${x}deg) rotateY(${y}deg)`;
+      const animations = [];
+      diceAnimations = animations;
+      const playMotion = !reduceMotion.matches && typeof dice.animate === 'function';
+      diceTray.dataset.state = 'rolling';
+      setDiceTarget('rolling');
+      resetDiceTilt();
+      try {
+        if (playMotion) {
+          const timing = { duration: 850, fill: 'both' };
+          const spin = direction.x < 0 ? -720 : 720;
+          animations.push(dice.animate([
+            { transform: translate(start), easing: 'cubic-bezier(.18,.62,.25,1)' },
+            { transform: `${translate(apex)} scale(1.13)`, offset: .38, easing: 'cubic-bezier(.52,.03,.76,.5)' },
+            { transform: `${translate(landing)} scale(.97)`, offset: .71, easing: 'ease-out' },
+            { transform: `${translate(bounce)} scale(1.03)`, offset: .83, easing: 'ease-in' },
+            { transform: translate(landing) }
+          ], timing));
+          animations.push(diceCube.animate({
+            transform: [rotate(diceFace.x, diceFace.y), rotate(face.x + spin, face.y + spin)]
+          }, { ...timing, easing: 'cubic-bezier(.26,.2,.24,1)' }));
+          const shadowOffset = dice.offsetWidth * .57;
+          animations.push(diceShadow.animate([
+            { transform: translate({ x: start.x, y: start.y + shadowOffset }), opacity: 1 },
+            { transform: `${translate({ x: apex.x, y: landing.y + shadowOffset })} scale(1.2)`, opacity: .49, offset: .38 },
+            { transform: translate({ x: landing.x, y: landing.y + shadowOffset }), opacity: 1 }
+          ], timing));
+          await Promise.all(animations.map(animation => animation.finished));
+        }
+      } catch {
+        // An interrupted animation still settles unless the game was reset.
+      }
+      if (diceAnimations !== animations) return;
+      placeDice(landing);
+      showDiceFace(face);
+      animations.forEach(animation => animation.cancel());
+      setDiceTarget('settled', `掷出 ${value} 点`);
+      await new Promise(resolve => setTimeout(resolve, 420));
+      if (diceAnimations !== animations) return;
+      diceAnimations = null;
+      returnDiceToTray();
+    }
+
+    function resetDice() {
+      const animations = diceAnimations;
+      diceAnimations = null;
+      animations?.forEach(animation => animation.cancel());
+      cancelDiceDrag();
+      returnDiceToTray();
+      showDiceFace(diceFaces[0]);
+      $('dice-result').textContent = '';
+    }
+
+    async function roll(direction = tapThrow, droppedInCenter = false) {
+      if (!canRoll()) return;
+      const game = s;
+      const player = game.turn;
+      const value = random(6) + 1;
+      const bonus = game.boost[player];
+      game.phase = 'rolling';
+      delete game.propFeedback;
+      game.message = names[player] + '掷骰中…';
+      renderTurn();
+      await animateDice(value, direction, droppedInCenter);
+      if (s !== game) return;
+      game.rolled = value;
+      game.rolledBonus = bonus;
+      game.boost[player] = 0;
+      await move(value + bonus);
+    }
+
+    dice.addEventListener('pointerdown', event => {
+      if (!canRoll() || dicePointer || !event.isPrimary || event.button !== 0) return;
+      ignoreDiceClick = false;
+      const origin = trayCenter();
+      dicePointer = {
+        id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false,
+        gripX: event.clientX - origin.x, gripY: event.clientY - origin.y
+      };
+      dice.setPointerCapture(event.pointerId);
+    });
+    dice.addEventListener('pointermove', event => {
+      if (dicePointer?.id !== event.pointerId) return;
+      const x = event.clientX - dicePointer.x;
+      const y = event.clientY - dicePointer.y;
+      if (!dicePointer.dragging && Math.hypot(x, y) < 8) return;
+      dicePointer.dragging = true;
+      diceTray.dataset.state = 'dragging';
+      const inside = isOverDiceTarget(event);
+      const state = inside ? 'ready' : 'aim';
+      if (diceTarget.dataset.drop !== state) {
+        setDiceTarget(state, inside ? '松手掷骰' : '拖到这里掷骰');
+      }
+      placeDice(positionFromPointer(event));
+      if (!reduceMotion.matches) {
+        diceTray.style.setProperty('--tip-x', `${-17 - Math.max(-17, Math.min(17, y * .16))}deg`);
+        diceTray.style.setProperty('--tip-y', `${-21 + Math.max(-24, Math.min(24, x * .19))}deg`);
+      }
+    });
+    dice.addEventListener('pointerup', event => {
+      if (dicePointer?.id !== event.pointerId) return;
+      const x = event.clientX - dicePointer.x;
+      const y = event.clientY - dicePointer.y;
+      const distance = Math.hypot(x, y);
+      const dragged = dicePointer.dragging || distance >= 8;
+      if (!dragged) {
+        dicePointer = null; // A tap reaches the button's native click handler.
+        return;
+      }
+      if (!canRoll() || !isOverDiceTarget(event)) {
+        cancelDiceDrag();
+        return;
+      }
+      placeDice(positionFromPointer(event));
+      dicePointer = null;
+      ignoreDiceClick = true;
+      roll(distance >= 8 ? { x: x / distance, y: y / distance } : tapThrow, true);
+    });
+    function handleDiceCancel(event) {
+      if (dicePointer?.id !== event.pointerId) return;
+      cancelDiceDrag();
+      if (s) renderTurn();
+    }
+    dice.addEventListener('pointercancel', handleDiceCancel);
+    dice.addEventListener('lostpointercapture', handleDiceCancel);
+    dice.addEventListener('click', event => {
+      if ((event.detail > 0 || event.pointerType) && ignoreDiceClick) {
+        ignoreDiceClick = false;
+        return;
+      }
+      if (!dicePointer) roll();
+    });
+
+    function canUseTicket(player) {
+      return s?.phase === 'ready' && s.turn === player && s.ticket[player] > 0;
+    }
+
+    function canUseShield(player) {
+      return s?.phase === 'protect' && s.turn === player && s.shield[player] > 0;
+    }
+
+    function useTicket(player) {
+      if (!canUseTicket(player)) return;
+      closeDialog();
+      s.ticket[player]--;
+      [s.pos[0], s.pos[1]] = [s.pos[1], s.pos[0]];
+      s.propFeedback = `${names[player]}使用了位置互换券，双方已换位。`;
+      endTurn();
+    }
+
+    function useShield(player) {
+      if (!canUseShield(player)) return;
+      closeDialog();
+      s.shield[player]--;
+      delete s.pending;
+      s.propFeedback = `${names[player]}使用了免罚机会，抵消本次惩罚。`;
+      endTurn();
+    }
+
+    function openInventory(player) {
+      const shield = s.shield[player];
+      const ticket = s.ticket[player];
+      const pending = s.phase === 'protect' && player === s.turn;
+      const shieldAvailable = canUseShield(player);
+      const ticketAvailable = canUseTicket(player);
+      const shieldNote = pending
+        ? '消耗 1 次免罚，抵消这次惩罚。'
+        : '自己抽到负面奖惩时，可以用它抵消一次。';
+      const ticketNote = ticketAvailable
+        ? '交换双方棋子的位置，使用后结束本回合。'
+        : '只能在轮到自己、尚未掷骰时使用。';
+      showDialog(`
+        <div class="inventory-header">
+          ${avatar(player)}
+          <h2 id="dialog-heading">${names[player]}的道具</h2>
+          <button class="icon-button" id="close-inventory" type="button" aria-label="关闭道具">×</button>
+        </div>
+        ${pending ? `<p class="inventory-penalty">抽到：${s.message}</p>` : ''}
+        <div class="inventory-item">
+          <h3><span class="prop-icon shield" aria-hidden="true"></span>免罚机会</h3>
+          <strong class="inventory-quantity">${shield} 次</strong>
+          <p>${shieldNote}</p>
+        </div>
+        <div class="inventory-item">
+          <h3><span class="prop-icon ticket" aria-hidden="true"></span>位置互换券</h3>
+          <strong class="inventory-quantity">${ticket} 张</strong>
+          <p>${ticketNote}</p>
+        </div>
+        ${s.boost[player] ? `<p class="roll-boost">下次掷骰额外前进 ${s.boost[player]} 格</p>` : ''}
+        ${pending || ticketAvailable ? `<div class="inventory-actions">
+          ${ticketAvailable ? '<button class="main-button" id="use-ticket" type="button">使用互换券</button>' : ''}
+          ${shieldAvailable ? '<button class="main-button" id="use-shield" type="button">使用免罚</button>' : ''}
+          ${pending ? '<button class="secondary" id="apply-prize" type="button">接受惩罚</button>' : ''}
+        </div>` : ''}`);
+      $('close-inventory').onclick = () => {
+        closeDialog();
+        $('p' + player).querySelector('.inventory').focus({ preventScroll: true });
+      };
+      if (ticketAvailable) $('use-ticket').onclick = () => useTicket(player);
+      if (shieldAvailable) $('use-shield').onclick = () => useShield(player);
+      if (pending) $('apply-prize').onclick = applyPrize;
+    }
+
+    $('overlay').addEventListener('keydown', event => {
+      const closeInventory = $('close-inventory');
+      if (event.key === 'Escape' && closeInventory) {
+        event.preventDefault();
+        closeInventory.click();
+      }
+    });
+    function setActions() {
+      const p = s.phase;
+      if (p === 'drawing') return;
+      if (p === 'task') {
+        showDialog(`
+          <div class="dialog-icon">${s.meet ? '♡' : '✦'}</div>
+          <div class="dialog-kicker">${s.meet ? '甜蜜相遇' : '神秘互动'} · ${s.current.who}</div>
+          <h2 id="dialog-heading" class="task-copy">${s.current.t}</h2>
+          <p>还能换题 ${2 - s.changes} 次 · 两人都舒服最重要</p>
+          <div class="dialog-actions">
+            <button class="main-button" id="task-done">完成任务 ♥</button>
+            <div class="row">
+              <button class="secondary" id="task-change" ${s.changes >= 2 ? 'disabled' : ''}>换一道</button>
+              <button class="secondary" id="task-skip">跳过并后退</button>
+            </div>
+          </div>`);
+        $('task-done').onclick = () => dismissTask(endTurn);
+        $('task-change').onclick = () => {
+          if (taskExit) return;
+          s.changes++;
+          drawTask(s.meet, true);
+        };
+        $('task-skip').onclick = () => dismissTask(() => {
+          const steps = random(6) + 1;
+          s.message = '跳过任务，后退 ' + steps + ' 格';
+          move(-steps);
+        });
+        return;
+      }
+      if (p === 'protect') {
+        openInventory(s.turn);
+        return;
+      }
+      if (p === 'prize') {
+        showDialog(`<div class="dialog-icon">🎁</div><div class="dialog-kicker">神秘格 · 奖惩事件</div><h2 id="dialog-heading">${s.message}</h2><p>一份小小的惊喜，旅程继续。</p><div class="dialog-actions"><button class="main-button" id="apply-prize">好的，继续</button></div>`);
+        $('apply-prize').onclick = applyPrize;
+        return;
+      }
+      if (p === 'skipped') {
+        showDialog(`<div class="dialog-icon">☁</div><div class="dialog-kicker">休息一下</div><h2 id="dialog-heading">${s.message}</h2><p>下一位玩家准备出发吧。</p><button class="main-button" id="next-turn">继续旅程</button>`);
+        $('next-turn').onclick = () => { closeDialog(); endTurn(); };
+        return;
+      }
+      if(p==='end'){showDialog(`<div class="dialog-icon">♥</div><div class="dialog-kicker">${s.jackpot?'恭喜抽中终极大奖':'旅程抵达终点'}</div><h2 id="dialog-heading">${s.message}</h2><p>这一程有你，已经足够甜蜜。</p><button class="main-button" id="again">再玩一局</button>`);$('again').onclick=restart;return}
+    }
+    function renderHandoff() {
+      const notice = $('ordinary-notice');
+      if (s?.phase !== 'moving') {
+        notice.textContent = '';
+        delete diceTarget.dataset.handoff;
+        return;
+      }
+      const next = 1 - s.turn;
+      const location = s.pos[s.turn] === 0 ? '起点' : '普通格';
+      const cue = s.skip[next] > 0 ? `接下来${names[next]}暂停一回合` : `接下来轮到${names[next]}掷骰`;
+      diceTarget.dataset.handoff = '';
+      notice.innerHTML = `<strong>${location} · 无事发生</strong><span id="ordinary-next">${cue}</span>`;
+    }
+
+    function renderTurn() {
+      const { phase, turn, rolled, rolledBonus } = s;
+      const ready = phase === 'ready';
+      const rolling = phase === 'rolling';
+      const walking = phase === 'walking';
+      const handingOff = phase === 'moving';
+      const protecting = phase === 'protect';
+      const propsAvailable = ready || protecting;
+      $('dice-control').dataset.player = String(turn);
+      $('turn-title').textContent = ready ? '轮到' + names[turn] + '掷骰' : s.message;
+      $('dice-hint').textContent = protecting ? '点头像旁的道具处理惩罚' : rolling ? '等骰子停稳后走棋' : diceHelp;
+      $('dice-hint').hidden = !propsAvailable && !rolling && !walking;
+      const rollText = rolled ? `上次掷出 ${rolled} 点${rolledBonus ? ' · 助力 +' + rolledBonus : ''}` : '';
+      if ($('dice-result').textContent !== rollText) $('dice-result').textContent = rollText;
+      dice.setAttribute('aria-label', names[turn] + '掷骰子');
+      syncDiceAvailability();
+      $('rules').disabled = rolling || walking || handingOff;
+      $('restart').disabled = rolling || walking || handingOff;
+      document.querySelectorAll('.inventory').forEach(button => { button.disabled = !propsAvailable; });
+      $('roll-boost').textContent = ready && s.boost[turn] > 0 ? `下次掷骰助力 +${s.boost[turn]} 格` : '';
+      const feedback = s.propFeedback ?? '';
+      if ($('prop-feedback').textContent !== feedback) $('prop-feedback').textContent = feedback;
+      renderHandoff();
+    }
+
+    function inventoryCounter(kind, title, count) {
+      return `<span class="inventory-counter ${kind}${count === 0 ? ' empty' : ''}" aria-hidden="true">
+        <span class="counter-value"><span class="prop-icon ${kind}"></span><b>${count}</b></span>
+        <span>${title}</span>
+      </span>`;
+    }
+
+    function render() {
+      if (!s) return;
+      const inPlay = s.phase !== 'end';
+      $('subtitle').textContent = '第 ' + s.round + ' 回合 · ' + ['轻松甜蜜', '暧昧升温', '大胆挑战'][level];
+      for (let player = 0; player < 2; player++) {
+        const card = $('p' + player);
+        const active = inPlay && s.turn === player;
+        card.classList.toggle('active', active);
+        card.classList.toggle('waiting', inPlay && !active);
+        card.setAttribute('aria-current', String(active));
+        const position = s.pos[player] === 0 ? '起点' : s.pos[player] === N ? '终点' : s.pos[player] + ' 格';
+        const shield = s.shield[player];
+        const ticket = s.ticket[player];
+        card.innerHTML = `
+          ${active ? '<span class="player-tag">本回合</span>' : s.skip[player] ? '<span class="player-tag queued">待暂停</span>' : ''}
+          <div class="player-identity">
+            ${avatar(player)}
+            <div class="player-info">
+              <div class="player-name">${names[player]}</div>
+              <div class="player-desc">${position}</div>
+            </div>
+          </div>
+          <button class="inventory" type="button" aria-haspopup="dialog" aria-controls="overlay"
+            aria-label="${names[player]}的道具，免罚 ${shield} 次，互换券 ${ticket} 张"${active && s.phase === 'protect' ? ' data-pending' : ''}>
+            ${inventoryCounter('shield', '免罚', shield)}
+            ${inventoryCounter('ticket', '互换', ticket)}
+          </button>`;
+        card.querySelector('.inventory').onclick = () => {
+          if ((s.phase === 'ready' || s.phase === 'protect') && $('overlay').classList.contains('hidden')) {
+            openInventory(player);
+          }
+        };
+      }
+      const board = $('board');
+      board.querySelectorAll('.tile').forEach(tile => tile.remove());
+      const colors = ['#b9d8c2', '#b9d8e6', '#f4beb7', '#f5dca1', '#e8c8d9', '#c6d8b0'];
+      for (let i = 0; i <= N; i++) {
+        const [x, y] = positions[i];
+        const tile = document.createElement('div');
+        const people = [0, 1].filter(player => s.pos[player] === i);
+        const special = i > 0 && i < N && s.board[i] !== 'normal';
+        tile.className = 'tile' + (i === 0 ? ' endpoints' : i === N ? ' endpoints finish' : '') + (people.length ? ' has-piece' : '');
+        tile.style.gridColumn = x + 1;
+        tile.style.gridRow = y + 1;
+        tile.style.background = colors[i % colors.length];
+        const location = i === 0 ? '起点' : i === N ? '终点' : '第 ' + i + ' 格';
+        tile.setAttribute('aria-label', location + (special ? '，神秘格' : '') + (people.length ? '，' + people.map(player => names[player]).join('和') + '在这里' : ''));
+        tile.innerHTML = i === 0 ? '起<br>点' : i === N ? '终<br>点' : `<span class="tile-number">${i}</span>${special ? '<span class="tile-mark">✦</span>' : ''}`;
+        if (people.length) {
+          const pieces = people.map(player => avatar(player, 'piece' + (inPlay ? (s.turn === player ? ' active' : ' waiting') : '')));
+          tile.innerHTML += `<span class="pieces">${pieces.join('')}</span>`;
+        }
+        board.appendChild(tile);
+      }
+      renderTurn();
+      setActions();
+    }
+
+    function restart() {
+      clearTimeout(timer);
+      s = null;
+      activeHop?.cancel();
+      activeHop = null;
+      renderHandoff();
+      closeDialog();
+      resetDice();
+      $('game').classList.add('hidden');
+      $('app').classList.remove('is-playing');
+      $('setup').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    $('start').onclick=begin;
+    $('restart').onclick=()=>{if(!s||s.phase==='drawing')return;showDialog('<div class="dialog-icon">↺</div><div class="dialog-kicker">重新开始</div><h2 id="dialog-heading">要结束这一局吗？</h2><p>当前进度不会保留。</p><div class="dialog-actions"><button class="main-button" id="confirm-restart">重新开始</button><button class="secondary wide" id="cancel-restart">继续这局</button></div>');$('confirm-restart').onclick=restart;$('cancel-restart').onclick=()=>{closeDialog();setActions()}};
+    $('rules').onclick=()=>{if(!s||s.phase==='drawing')return;showDialog('<div class="dialog-icon">?</div><div class="dialog-kicker">出发前的小约定</div><h2 id="dialog-heading">怎么玩？</h2><div class="rules"><b>轮流前进</b>：每回合掷一次骰子，刚好抵达终点就获胜。<br><b>神秘格</b>：停下后才知道是互动还是奖惩。<br><b>甜蜜相遇</b>：两枚棋子停在同一格时触发两人任务，起点除外。<br><b>不想做任务</b>：可换题两次，或跳过并随机后退。<br><b>道具</b>：换位券在掷骰前使用；免罚由玩家决定。</div><button class="main-button" id="close-rules">知道啦</button>');$('close-rules').onclick=()=>{closeDialog();setActions()}};
+  </script>
+</body>
+</html>
