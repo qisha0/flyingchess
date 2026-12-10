@@ -21,4 +21,4 @@
 - 软件源码按 [PolyForm Noncommercial 1.0.0](LICENSE) 公开，仅供非商业使用。许可条款和适用范围以许可证原文为准。
 - 游戏插画由 AI 辅助制作。插画、标签页图标和互动题库随游戏提供，供非商业试玩。单独转载、分发这些素材或作其他用途前，请取得相应授权。
 
-Required Notice: Copyright 2026 huasha0
+Required Notice: Copyright 2026 qisha0
