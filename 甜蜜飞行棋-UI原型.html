@@ -38,7 +38,10 @@
     .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
     .app {
       position: relative;
+      display: flex;
+      flex-direction: column;
       max-width: 1072px;
+      min-height: 100vh;
       min-height: 100dvh;
       margin-inline: auto;
       padding-block: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-bottom, 0px));
@@ -48,6 +51,8 @@
       box-shadow: 0 0 60px #aa716323;
     }
     .topbar {
+      flex: none;
+      width: 100%;
       max-width: 560px;
       min-height: 54px;
       margin-inline: auto;
@@ -76,7 +81,14 @@
       font-size: var(--small);
       font-weight: 750;
     }
-    #setup { max-width: 560px; margin-inline: auto; }
+    #setup {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      width: 100%;
+      max-width: 560px;
+      margin-inline: auto;
+    }
     .launch-cover {
       overflow: clip;
       position: relative;
@@ -140,7 +152,8 @@
     .main-button:active { transform: translateY(2px); box-shadow: 0 1px var(--berry-deep); }
     .setup-start { margin-top: 14px; }
     .visit-count {
-      margin: 14px 0 0;
+      margin: auto 0 0;
+      padding-block-start: 14px;
       color: var(--muted);
       font-size: var(--small);
       line-height: 1.45;
@@ -288,14 +301,12 @@
     .app.is-playing {
       --play-gap: clamp(5px, 1vh, 12px);
       --play-gap: clamp(5px, 1dvh, 12px);
-      display: flex;
-      flex-direction: column;
       gap: var(--play-gap);
       height: var(--play-height, 100vh);
       height: var(--play-height, 100dvh);
       padding-block: max(6px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-bottom, 0px));
     }
-    .is-playing .topbar { flex: none; width: 100%; min-height: 32px; margin-block: 0; }
+    .is-playing .topbar { min-height: 32px; margin-block: 0; }
     #game {
       display: flex;
       flex: 1;
