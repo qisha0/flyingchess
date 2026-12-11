@@ -139,6 +139,14 @@
     }
     .main-button:active { transform: translateY(2px); box-shadow: 0 1px var(--berry-deep); }
     .setup-start { margin-top: 14px; }
+    .visit-count {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: var(--small);
+      line-height: 1.45;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
     @media (hover: hover) { .main-button:not(:disabled):hover { background: #8c324a; } }
     .levels {
       position: relative;
@@ -794,6 +802,7 @@
         </div>
       </div>
       <button class="main-button setup-start" id="start" type="button">开始抽先</button>
+      <p class="visit-count" id="visit-count" hidden></p>
     </section>
     <section id="game" class="hidden" aria-label="游戏棋盘">
       <div class="game-head">
@@ -1932,6 +1941,31 @@
     $('start').onclick=begin;
     $('restart').onclick=()=>{if(!s||s.phase==='drawing')return;showDialog('<div class="dialog-icon">↺</div><div class="dialog-kicker">重新开始</div><h2 id="dialog-heading">要结束这一局吗？</h2><p>当前进度不会保留。</p><div class="dialog-actions"><button class="main-button" id="confirm-restart">重新开始</button><button class="secondary wide" id="cancel-restart">继续这局</button></div>');$('confirm-restart').onclick=restart;$('cancel-restart').onclick=()=>{closeDialog();setActions()}};
     $('rules').onclick=()=>{if(!s||s.phase==='drawing')return;showDialog('<div class="dialog-icon">?</div><div class="dialog-kicker">出发前的小约定</div><h2 id="dialog-heading">怎么玩？</h2><div class="rules"><b>轮流前进</b>：每回合掷一次骰子，刚好抵达终点就获胜。<br><b>神秘格</b>：停下后才知道是互动还是奖惩。<br><b>甜蜜相遇</b>：两枚棋子停在同一格时触发两人任务，起点除外。<br><b>不想做任务</b>：可换题两次，或跳过并随机后退。<br><b>道具</b>：换位券在掷骰前使用；免罚由玩家决定。</div><button class="main-button" id="close-rules">知道啦</button>');$('close-rules').onclick=()=>{closeDialog();setActions()}};
+
+    async function showVisitCount() {
+      if (location.origin !== 'https://flyingchess.surge.sh') return;
+
+      try {
+        const response = await fetch('https://abacus.jasoncameron.dev/hit/flyingchess.surge.sh/home', {
+          cache: 'no-store',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          priority: 'low',
+          signal: AbortSignal.timeout?.(5000)
+        });
+        if (!response.ok) return;
+
+        const { value } = await response.json();
+        if (!Number.isSafeInteger(value) || value < 1) return;
+
+        const counter = $('visit-count');
+        counter.textContent = `累计访问 ${value.toLocaleString('zh-CN')} 次`;
+        counter.hidden = false;
+      } catch {
+        // A failed request leaves the counter hidden while the game stays playable.
+      }
+    }
+    showVisitCount();
   </script>
 </body>
 </html>
